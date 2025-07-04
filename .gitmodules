@@ -1,0 +1,4 @@
+[submodule "ext-libs/nccl"]
+	path = ext-libs/nccl
+	url = https://github.com/NVIDIA/nccl.git
+	branch = v2.27.5-1

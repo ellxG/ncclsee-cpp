@@ -1,0 +1,10 @@
+# OS generated files
+.DS_Store
+
+# IDE files
+.idea/
+.vscode/
+
+# Build directories
+build/
+cmake-build-*/
