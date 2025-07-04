@@ -7,7 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(ncclsee SHARED
     cpp/ncclsee.cpp
-    cpp/env-vars.cpp
+    cpp/env_vars.cpp
 )
 
 set(NCCL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ext-libs/nccl/" CACHE PATH "Path to NCCL directory")

@@ -7,6 +7,7 @@
 #include <nccl/profiler.h>
 
 #include "common.hpp"
+#include "env_vars.hpp"
 #include "utils.hpp"
 
 namespace ncclsee {
