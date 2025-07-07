@@ -2,13 +2,18 @@
 
 #include <chrono>
 #include <iostream>
+#include <mutex>
 
 // Profiler interface from NCCL
 #include <nccl/profiler.h>
 
-#include "common.hpp"
-#include "env_vars.hpp"
-#include "utils.hpp"
+#include "utils/cupti_helpers.hpp"
+#include "utils/env_vars.hpp"
+#include "utils/logger.hpp"
+#include "utils/utils.hpp"
+
+#include "events/start.hpp"
+#include "events/stop.hpp"
 
 namespace ncclsee {
 
@@ -19,40 +24,75 @@ static const int defaultEActivationMask =
 
 static std::chrono::time_point<std::chrono::system_clock> start_time;
 
-_ncclsee_hidden ncclResult_t init(void **context, int *eActivationMask) {
+ncclResult_t init(void **context, int *eActivationMask) {
     start_time = std::chrono::system_clock::now();
-    const auto time_str =
-        utils::time_point_to_fmt(start_time, "%Y-%m-%d %H:%M:%S");
-    std::clog << "NCCLSEE Profiler initialized at " << time_str << '\n';
+    logger::info("NCCLSEE Profiler initialized");
+
+    static std::once_flag init_flag;
+    std::call_once(init_flag, [&]() {
+        const char *str = getenv("NCCL_PROFILE_EVENT_MASK");
+        __atomic_store_n(eActivationMask,
+                         str ? atoi(str) : defaultEActivationMask,
+                         __ATOMIC_RELAXED);
+    });
+
+    logger::info("NCCLSEE Profiler event activation mask set to {}",
+                 *eActivationMask);
+
+    logger::debug("Collective profiling is enabled: {}",
+                  (*eActivationMask & ncclProfileColl) ? "yes" : "no");
+    logger::debug("P2P profiling is enabled: {}",
+                  (*eActivationMask & ncclProfileP2p) ? "yes" : "no");
+    logger::debug("Proxy operation profiling is enabled: {}",
+                  (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
+
+    // TODO: Init CUPTI
+    ncclsee::cupti::init();
+
+    // TODO: Init context
+
     return ncclSuccess;
 }
 
-_ncclsee_hidden ncclResult_t finalize(void *context) {
+ncclResult_t finalize(void *context) {
     auto end_time = std::chrono::system_clock::now();
     const auto duration =
         std::chrono::duration<double>(end_time - start_time).count();
-    const auto time_str =
-        utils::time_point_to_fmt(end_time, "%Y-%m-%d %H:%M:%S");
-    std::clog << "NCCLSEE Profiler ended at " << time_str << " after "
-              << duration << " s" << '\n';
+    logger::info("NCCLSEE Profiler ended after {:.2f} seconds", duration);
     return ncclSuccess;
 }
 
 ncclResult_t event_start(void *context, void **eHandle,
                          ncclProfilerEventDescr_v2_t *eDescr) {
-    auto time_point = std::chrono::system_clock::now();
-    const auto time_str =
-        utils::time_point_to_fmt(time_point, "%Y-%m-%d %H:%M:%S");
-    std::clog << "NCCLSEE Profiler event started at " << time_str << '\n';
-    return ncclSuccess;
+    logger::trace("NCCLSEE Profiler event start for type {}", eDescr->type);
+    switch (eDescr->type) {
+    case ncclProfileGroup:
+        return ncclsee::group::event_start(context, eHandle, eDescr);
+    case ncclProfileColl:
+        return ncclsee::collectives::event_start(context, eHandle, eDescr);
+    case ncclProfileP2p:
+        return ncclsee::p2p::event_start(context, eHandle, eDescr);
+    // TODO: Add support for other event types if needed
+    default:
+        return ncclInvalidUsage; // Unsupported event type
+    }
 }
 
 ncclResult_t event_stop(void *eHandle) {
-    auto time_point = std::chrono::system_clock::now();
-    const auto time_str =
-        utils::time_point_to_fmt(time_point, "%Y-%m-%d %H:%M:%S");
-    std::clog << "NCCLSEE Profiler event stopped at " << time_str << '\n';
-    return ncclSuccess;
+    const auto *eDescr =
+        reinterpret_cast<ncclProfilerEventDescr_v2_t *>(eHandle);
+    logger::trace("NCCLSEE Profiler event stop for type {}", eDescr->type);
+    switch (eDescr->type) {
+    case ncclProfileGroup:
+        return ncclsee::group::event_stop(eHandle);
+    case ncclProfileColl:
+        return ncclsee::collectives::event_stop(eHandle);
+    case ncclProfileP2p:
+        return ncclsee::p2p::event_stop(eHandle);
+    // TODO: Add support for other event types if needed
+    default:
+        return ncclInvalidUsage; // Unsupported event type
+    }
 }
 
 ncclResult_t event_record(void *eHandle, ncclProfilerEventState_v2_t eState,

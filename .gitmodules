@@ -2,3 +2,8 @@
 	path = ext-libs/nccl
 	url = https://github.com/NVIDIA/nccl.git
 	branch = v2.27.5-1
+
+[submodule "ext-libs/spdlog"]
+	path = ext-libs/spdlog
+	url = https://github.com/gabime/spdlog
+	branch = v1.15.3
