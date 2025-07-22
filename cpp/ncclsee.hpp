@@ -46,7 +46,6 @@ ncclResult_t init(void **context, int *eActivationMask) {
     logger::debug("Proxy operation profiling is enabled: {}",
                   (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
 
-    // TODO: Init CUPTI
     ncclsee::cupti::init();
 
     // TODO: Init context
@@ -58,7 +57,10 @@ ncclResult_t finalize(void *context) {
     auto end_time = std::chrono::system_clock::now();
     const auto duration =
         std::chrono::duration<double>(end_time - start_time).count();
-    logger::info("NCCLSEE Profiler ended after {:.2f} seconds", duration);
+
+    ncclsee::cupti::finalize();
+
+    logger::info("NCCLSEE Profiler finalized after {:.2f} seconds", duration);
     return ncclSuccess;
 }
 

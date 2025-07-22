@@ -1,7 +1,9 @@
 #pragma once
 
 namespace ncclsee::cupti {
-    void init() {
-        // TODO: Initialize CUPTI
-    }
-}
+
+void init();
+
+void finalize();
+
+} // namespace ncclsee::cupti

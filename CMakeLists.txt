@@ -8,6 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(ncclsee SHARED
     cpp/ncclsee.cpp
     cpp/utils/env_vars.cpp
+    cpp/utils/cupti_helpers.cpp
+    cpp/utils/buffer_pool.c
 )
 
 target_include_directories(ncclsee
