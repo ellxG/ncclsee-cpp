@@ -10,13 +10,9 @@ add_library(ncclsee SHARED
     cpp/utils/env_vars.cpp
 )
 
-set(NCCL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ext-libs/nccl/" CACHE PATH "Path to NCCL directory")
-if(NOT EXISTS "${NCCL_DIR}/ext-profiler/example")
-    message(FATAL_ERROR "NCCL directory does not contain 'ext-profiler/example'. Please check the NCCL_DIR path.")
-endif()
 target_include_directories(ncclsee
     PRIVATE
-    "${NCCL_DIR}/ext-profiler/example"
+    "${CMAKE_CURRENT_SOURCE_DIR}/"
 )
 
 target_include_directories(ncclsee
