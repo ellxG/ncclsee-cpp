@@ -12,8 +12,11 @@
 #include "utils/logger.hpp"
 #include "utils/utils.hpp"
 
-#include "events/start.hpp"
-#include "events/stop.hpp"
+#include "events/v2/start/start.hpp"
+#include "events/v2/stop/stop.hpp"
+
+#include "events/v2/context.hpp"
+#include "events/v2/event.hpp"
 
 namespace ncclsee {
 
@@ -48,7 +51,11 @@ ncclResult_t init(void **context, int *eActivationMask) {
 
     ncclsee::cupti::init();
 
-    // TODO: Init context
+    *context = new ncclsee::Context();
+    if (!*context) {
+        logger::error("Failed to allocate context for NCCLSEE Profiler");
+        return ncclSystemError;
+    }
 
     return ncclSuccess;
 }
@@ -60,6 +67,14 @@ ncclResult_t finalize(void *context) {
 
     ncclsee::cupti::finalize();
 
+    if (context) {
+        delete static_cast<ncclsee::Context *>(context);
+        context = nullptr;
+    } else {
+        logger::error("NCCLSEE Profiler finalize called with null context");
+        return ncclInvalidUsage;
+    }
+
     logger::info("NCCLSEE Profiler finalized after {:.2f} seconds", duration);
     return ncclSuccess;
 }
@@ -67,6 +82,7 @@ ncclResult_t finalize(void *context) {
 ncclResult_t event_start(void *context, void **eHandle,
                          ncclProfilerEventDescr_v2_t *eDescr) {
     logger::trace("NCCLSEE Profiler event start for type {}", eDescr->type);
+
     switch (eDescr->type) {
     case ncclProfileGroup:
         return ncclsee::group::event_start(context, eHandle, eDescr);
@@ -81,10 +97,9 @@ ncclResult_t event_start(void *context, void **eHandle,
 }
 
 ncclResult_t event_stop(void *eHandle) {
-    const auto *eDescr =
-        reinterpret_cast<ncclProfilerEventDescr_v2_t *>(eHandle);
-    logger::trace("NCCLSEE Profiler event stop for type {}", eDescr->type);
-    switch (eDescr->type) {
+    EventBase *event = static_cast<EventBase *>(eHandle);
+
+    switch (event->type) {
     case ncclProfileGroup:
         return ncclsee::group::event_stop(eHandle);
     case ncclProfileColl:
