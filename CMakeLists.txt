@@ -23,6 +23,7 @@ target_include_directories(ncclsee
 
 # Add dependencies for SPDLOG
 target_include_directories(ncclsee
+    SYSTEM
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/ext-libs/spdlog/include"
 )
