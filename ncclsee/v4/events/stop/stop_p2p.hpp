@@ -14,7 +14,7 @@ namespace ncclsee::v4::p2p {
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("Event stop for P2P");
 
-    auto *event = static_cast<P2P *>(eHandle);
+    auto *event = reinterpret_cast<P2P *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 

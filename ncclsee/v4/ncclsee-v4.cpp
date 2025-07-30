@@ -24,7 +24,8 @@ ncclProfiler_v4_t ncclProfiler_v4 = {.name = ncclsee::v4::plugin_name,
 
 namespace ncclsee::v4 {
 static const int defaultEActivationMask =
-    ncclProfileColl | ncclProfileP2p | ncclProfileProxyOp;
+    ncclProfileColl | ncclProfileP2p | ncclProfileProxyOp |
+    ncclProfileProxyStep | ncclProfileKernelCh;
 
 static time_point_t start_time;
 
@@ -56,7 +57,7 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
     logger::debug("Proxy operation profiling is enabled: {}",
                   (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
 
-    ncclsee::v4::cupti::init();
+    // ncclsee::v4::cupti::init();
 
     *context = new ncclsee::v4::Context();
     if (!*context) {
@@ -77,7 +78,7 @@ ncclResult_t finalize(void *context) {
 
     logger::info("Finalizing after {} seconds", duration);
 
-    ncclsee::v4::cupti::finalize();
+    // ncclsee::v4::cupti::finalize();
 
     if (context) {
         delete static_cast<ncclsee::v4::Context *>(context);
@@ -103,14 +104,25 @@ ncclResult_t event_start(void *context, void **eHandle,
         return ncclsee::v4::collectives::event_start(context, eHandle, eDescr);
     case ncclProfileP2p:
         return ncclsee::v4::p2p::event_start(context, eHandle, eDescr);
-    // TODO: Add support for other event types if needed
+    case ncclProfileProxyOp:
+    case ncclProfileProxyStep:
+    case ncclProfileProxyCtrl:
+        return ncclsee::v4::proxy::event_start(context, eHandle, eDescr);
+    case ncclProfileKernelCh:
+        return ncclsee::v4::kernel::event_start(context, eHandle, eDescr);
+    case ncclProfileNetPlugin:
+        logger::warn("NCCLSEE Profiler does not support netPlugin events");
+        return ncclSuccess;
     default:
+        logger::error("Event start called with unknown type: {}", eDescr->type);
         return ncclInvalidUsage; // Unsupported event type
     }
 }
 
 ncclResult_t event_stop(void *eHandle) {
-    EventBase *event = static_cast<EventBase *>(eHandle);
+    auto *event = static_cast<EventBase *>(eHandle);
+
+    logger::trace("Event stop for type {}", event->type);
 
     switch (event->type) {
     case ncclProfileGroup:
@@ -119,15 +131,62 @@ ncclResult_t event_stop(void *eHandle) {
         return ncclsee::v4::collectives::event_stop(eHandle);
     case ncclProfileP2p:
         return ncclsee::v4::p2p::event_stop(eHandle);
-    // TODO: Add support for other event types if needed
+    case ncclProfileProxyOp:
+    case ncclProfileProxyStep:
+    case ncclProfileProxyCtrl:
+        return ncclsee::v4::proxy::event_stop(eHandle);
+    case ncclProfileKernelCh:
+        return ncclsee::v4::kernel::event_stop(eHandle);
+    case ncclProfileNetPlugin:
+        logger::warn("NCCLSEE Profiler does not support netPlugin events");
+        return ncclSuccess;
     default:
+        logger::error("Event stop called with unknown type: {}", event->type);
         return ncclInvalidUsage; // Unsupported event type
     }
 }
 
 ncclResult_t event_record(void *eHandle, ncclProfilerEventState_v4_t eState,
                           ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    return ncclSuccess;
+    auto *event = static_cast<EventBase *>(eHandle);
+
+    logger::trace("Event record received for event of type {}", event->type);
+
+    switch (event->type) {
+    case ncclProfileGroup:
+        logger::warn("Received event_record for Group, which is not supported");
+        return ncclSuccess;
+    case ncclProfileColl:
+        logger::warn(
+            "Received event_record for Collective, which is not supported");
+        return ncclSuccess;
+    case ncclProfileP2p:
+        logger::warn("Received event_record for P2P, which is not supported");
+        return ncclSuccess;
+    case ncclProfileKernelCh:
+        logger::warn(
+            "Received event_record for KernelCh, which is not supported");
+        return ncclSuccess;
+    case ncclProfileProxyOp:
+        logger::warn(
+            "Received event_record for ProxyOp, which is not supported");
+        return ncclSuccess;
+    case ncclProfileProxyStep:
+        logger::warn(
+            "Received event_record for ProxyStep, which is not supported");
+        return ncclSuccess;
+    case ncclProfileProxyCtrl:
+        logger::warn(
+            "Received event_record for ProxyCtrl, which is not supported");
+        return ncclSuccess;
+    case ncclProfileNetPlugin:
+        logger::warn(
+            "Received event_record for NetPlugin, which is not supported");
+        return ncclSuccess;
+    default:
+        logger::error("Event record called with unknown type: {}", event->type);
+        return ncclInvalidUsage; // Unsupported event type
+    }
 }
 
 } // namespace ncclsee::v4

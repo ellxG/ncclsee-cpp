@@ -16,7 +16,7 @@ namespace details {
 inline ncclResult_t event_stop_proxyOp(void *eHandle) {
     logger::debug("Event stop for proxyOp operation");
 
-    auto *event = static_cast<Proxy *>(eHandle);
+    auto *event = reinterpret_cast<ProxyOp *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
@@ -33,7 +33,7 @@ inline ncclResult_t event_stop_proxyOp(void *eHandle) {
 inline ncclResult_t event_stop_proxyStep(void *eHandle) {
     logger::debug("Event stop for proxyStep operation");
 
-    auto *event = static_cast<Proxy *>(eHandle);
+    auto *event = reinterpret_cast<ProxyStep *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
@@ -46,14 +46,30 @@ inline ncclResult_t event_stop_proxyStep(void *eHandle) {
     return ncclSuccess;
 }
 
+inline ncclResult_t event_stop_proxtCtrl(void *eHandle) {
+    logger::debug("Event stop for proxyCtrl operation");
+
+    auto *event = reinterpret_cast<ProxyCtrl *>(eHandle);
+
+    event->stop = time_point_t::clock::now(); // Set the stop time
+
+    const auto duration =
+        std::chrono::duration<double>(event->stop - event->start).count();
+
+    logger::debug("ProxyCtrl stopped (idx: {}). Duration: {} seconds",
+                  event->idx, duration);
+
+    return ncclSuccess;
+}
+
 } // namespace details
 
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("Event stop for proxy");
 
-    auto *event = static_cast<Proxy *>(eHandle);
+    auto *event = static_cast<EventBase *>(eHandle);
 
-    swtich(event->type) {
+    switch (event->type) {
     case ncclProfileProxyOp:
         return details::event_stop_proxyOp(eHandle);
     case ncclProfileProxyStep:

@@ -14,7 +14,7 @@ namespace ncclsee::v4::collectives {
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("Event stop for collective");
 
-    auto *event = static_cast<Collective *>(eHandle);
+    auto *event = reinterpret_cast<Collective *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 

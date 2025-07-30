@@ -34,6 +34,8 @@ inline ncclResult_t event_start_proxyOp(void *context, void **eHandle,
 
     logger::debug("ProxyOp event started from rank {}: PID {}",
                   proxy_op_event.rank, proxy_op_event.proxyOp.pid);
+
+    return ncclSuccess;
 }
 
 inline ncclResult_t event_start_proxyStep(void *context, void **eHandle,
@@ -58,6 +60,33 @@ inline ncclResult_t event_start_proxyStep(void *context, void **eHandle,
 
     logger::debug("ProxyStep event started from rank {}: Step {}",
                   proxy_step_event.rank, proxy_step_event.proxyStep.step);
+
+    return ncclSuccess;
+}
+
+inline ncclResult_t event_start_proxyCtrl(void *context, void **eHandle,
+                                          ncclProfilerEventDescr_v4_t *eDescr) {
+    logger::debug("Event start for proxyCtrl operation");
+
+    auto *ctx = static_cast<ncclsee::v4::Context *>(context);
+    if (!ctx) {
+        logger::error("Event start called with null context");
+        return ncclInvalidUsage;
+    }
+
+    ctx->proxy_ctrl.emplace_back(); // Add a new ProxyCtrl event to the pool
+    auto &proxy_ctrl_event = ctx->proxy_ctrl.back();
+    static_cast<ncclProfilerEventDescr_v4_t &>(proxy_ctrl_event) = *eDescr;
+
+    proxy_ctrl_event.idx = ctx->proxy_ctrl.size() - 1; // Set the index
+    proxy_ctrl_event.ctx = ctx;
+    proxy_ctrl_event.start = time_point_t::clock::now();
+
+    *eHandle = &proxy_ctrl_event;
+
+    logger::debug("ProxyCtrl event started from rank {}");
+
+    return ncclSuccess;
 }
 
 } // namespace details
@@ -66,13 +95,16 @@ inline ncclResult_t event_start(void *context, void **eHandle,
                                 ncclProfilerEventDescr_v4_t *eDescr) {
     logger::debug("Event start for proxy");
 
-    if (eDescr->type == ncclProfileProxyOp) {
+    switch (eDescr->type) {
+    case ncclProfileProxyOp:
         return details::event_start_proxyOp(context, eHandle, eDescr);
-    } else if (eDescr->type == ncclProfileProxyStep) {
+    case ncclProfileProxyStep:
         return details::event_start_proxyStep(context, eHandle, eDescr);
-    } else {
-        logger::error("Event start called with unknown proxy type");
-        return ncclInvalidArgument;
+    case ncclProfileProxyCtrl:
+        return details::event_start_proxyCtrl(context, eHandle, eDescr);
+    default:
+        logger::error("Event start called with unknown proxy type {}", eDescr->type);
+        return ncclInvalidArgument; // Unsupported proxy type
     }
 }
 

@@ -21,12 +21,12 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->kernels.emplace_back(); // Add a new kernel event to the pool
+    ctx->kernel_ch.emplace_back(); // Add a new kernel event to the pool
 
-    auto &kernel_event = ctx->kernels.back();
+    auto &kernel_event = ctx->kernel_ch.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(kernel_event) = *eDescr;
 
-    kernel_event.count = ctx->kernels.size() - 1;
+    kernel_event.idx = ctx->kernel_ch.size() - 1;
     kernel_event.ctx = ctx;
     kernel_event.start = std::chrono::system_clock::now();
 

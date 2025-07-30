@@ -14,7 +14,7 @@ namespace ncclsee::v4::kernel {
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("Event stop for kernel");
 
-    auto *event = static_cast<Kernel *>(eHandle);
+    auto *event = reinterpret_cast<KernelCh *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
