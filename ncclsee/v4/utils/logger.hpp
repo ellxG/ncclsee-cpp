@@ -5,7 +5,7 @@
 
 #include <cuda_runtime.h>
 
-namespace ncclsee {
+namespace ncclsee::v4 {
 namespace logger = spdlog;
 
 const int ncclsee_init_logger = []() {
@@ -40,4 +40,4 @@ const int ncclsee_init_logger = []() {
     return 0;
 }();
 
-} // namespace ncclsee
+} // namespace ncclsee::v4

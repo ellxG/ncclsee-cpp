@@ -1,14 +1,14 @@
 #pragma once
 
-#include <nccl/profiler_v2.h>
+#include <nccl/profiler_v4.h>
 
-#include "utils/types.hpp"
+#include "ncclsee/v4/utils/types.hpp"
 
-namespace ncclsee {
+namespace ncclsee::v4 {
 
 struct Context;
 
-struct EventBase : public ncclProfilerEventDescr_v2_t {
+struct EventBase : public ncclProfilerEventDescr_v4_t {
     size_t idx; // Index of the event in the pool
 
     Context *ctx; // Pointer to the context
@@ -26,4 +26,4 @@ struct ProxyCtrl : public EventBase {};
 struct Net : public EventBase {};
 struct KernelCh : public EventBase {};
 
-} // namespace ncclsee
+} // namespace ncclsee::v4

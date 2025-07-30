@@ -4,7 +4,7 @@
 
 #include <cstring>
 
-namespace ncclsee {
+namespace ncclsee::v4 {
 
 inline int ncclTypeSize(ncclDataType_t type) {
     switch (type) {
@@ -117,4 +117,4 @@ const int ncclTypeSize(const char *nccl_type) {
     return ncclTypeSize(type);
 }
 
-} // namespace ncclsee
+} // namespace ncclsee::v4

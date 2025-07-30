@@ -4,14 +4,13 @@
 
 #include <iostream>
 
-#include "utils/env_vars.hpp"
-#include "utils/logger.hpp"
-#include "utils/utils.hpp"
+#include "ncclsee/v4/utils/logger.hpp"
+#include "ncclsee/v4/utils/utils.hpp"
 
-#include "events/v2/context.hpp"
-#include "events/v2/event.hpp"
+#include "ncclsee/v4/events/context.hpp"
+#include "ncclsee/v4/events/event.hpp"
 
-namespace ncclsee::group {
+namespace ncclsee::v4::group {
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("NCCLSEE Profiler event stop for group");
 
@@ -35,4 +34,4 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     return ncclSuccess;
 }
-} // namespace ncclsee::group
+} // namespace ncclsee::v4::group

@@ -6,10 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(ncclsee SHARED
-    cpp/ncclsee.cpp
-    cpp/utils/env_vars.cpp
-    cpp/utils/cupti_helpers.cpp
-    cpp/utils/buffer_pool.c
+    ncclsee/ncclsee.cpp
+    ncclsee/v4/ncclsee-v4.cpp
+    ncclsee/v4/utils/cupti_helpers.cpp
 )
 
 target_include_directories(ncclsee
