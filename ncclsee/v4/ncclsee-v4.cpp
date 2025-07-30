@@ -8,6 +8,7 @@
 #include "ncclsee/v4/utils/logger.hpp"
 #include "ncclsee/v4/utils/utils.hpp"
 
+#include "ncclsee/v4/events/record/record.hpp"
 #include "ncclsee/v4/events/start/start.hpp"
 #include "ncclsee/v4/events/stop/stop.hpp"
 
@@ -164,21 +165,11 @@ ncclResult_t event_record(void *eHandle, ncclProfilerEventState_v4_t eState,
         logger::warn("Received event_record for P2P, which is not supported");
         return ncclSuccess;
     case ncclProfileKernelCh:
-        logger::warn(
-            "Received event_record for KernelCh, which is not supported");
-        return ncclSuccess;
+        return ncclsee::v4::kernel::event_record(eHandle, eState, eStateArgs);
     case ncclProfileProxyOp:
-        logger::warn(
-            "Received event_record for ProxyOp, which is not supported");
-        return ncclSuccess;
     case ncclProfileProxyStep:
-        logger::warn(
-            "Received event_record for ProxyStep, which is not supported");
-        return ncclSuccess;
     case ncclProfileProxyCtrl:
-        logger::warn(
-            "Received event_record for ProxyCtrl, which is not supported");
-        return ncclSuccess;
+        return ncclsee::v4::proxy::event_record(eHandle, eState, eStateArgs);
     case ncclProfileNetPlugin:
         logger::warn(
             "Received event_record for NetPlugin, which is not supported");

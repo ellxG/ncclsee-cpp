@@ -2,8 +2,6 @@
 
 #include <nccl/profiler.h>
 
-#include <iostream>
-
 #include "ncclsee/v4/utils/logger.hpp"
 #include "ncclsee/v4/utils/utils.hpp"
 
@@ -74,6 +72,8 @@ inline ncclResult_t event_stop(void *eHandle) {
         return details::event_stop_proxyOp(eHandle);
     case ncclProfileProxyStep:
         return details::event_stop_proxyStep(eHandle);
+    case ncclProfileProxyCtrl:
+        return details::event_stop_proxtCtrl(eHandle);
     default:
         logger::error("Event stop called with unknown proxy type");
         return ncclInvalidArgument; // Unsupported proxy type

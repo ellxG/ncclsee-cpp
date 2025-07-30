@@ -1,14 +1,12 @@
 #pragma once
 
-// Profiler interface from NCCL
 #include <nccl/profiler.h>
-
-#include <iostream>
 
 #include "ncclsee/v4/utils/logger.hpp"
 #include "ncclsee/v4/utils/utils.hpp"
 
 #include "ncclsee/v4/events/context.hpp"
+#include "ncclsee/v4/events/event.hpp"
 
 namespace ncclsee::v4::proxy {
 namespace details {
