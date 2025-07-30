@@ -1,0 +1,66 @@
+#pragma once
+
+#include <nccl/profiler.h>
+
+#include <iostream>
+
+#include "ncclsee/v4/utils/logger.hpp"
+#include "ncclsee/v4/utils/utils.hpp"
+
+#include "ncclsee/v4/events/context.hpp"
+#include "ncclsee/v4/events/event.hpp"
+
+namespace ncclsee::v4::proxy {
+
+namespace details {
+inline ncclResult_t event_stop_proxyOp(void *eHandle) {
+    logger::debug("Event stop for proxyOp operation");
+
+    auto *event = static_cast<Proxy *>(eHandle);
+
+    event->stop = time_point_t::clock::now(); // Set the stop time
+
+    const auto duration =
+        std::chrono::duration<double>(event->stop - event->start).count();
+
+    logger::debug("ProxyOp stopped (idx: {}, pid: {}). "
+                  "Duration: {} seconds",
+                  event->idx, event->proxyOp.pid, duration);
+
+    return ncclSuccess;
+}
+
+inline ncclResult_t event_stop_proxyStep(void *eHandle) {
+    logger::debug("Event stop for proxyStep operation");
+
+    auto *event = static_cast<Proxy *>(eHandle);
+
+    event->stop = time_point_t::clock::now(); // Set the stop time
+
+    const auto duration =
+        std::chrono::duration<double>(event->stop - event->start).count();
+
+    logger::debug("ProxyStep stopped (idx: {}, step: {}). Duration: {} seconds",
+                  event->idx, event->proxyStep.step, duration);
+
+    return ncclSuccess;
+}
+
+} // namespace details
+
+inline ncclResult_t event_stop(void *eHandle) {
+    logger::debug("Event stop for proxy");
+
+    auto *event = static_cast<Proxy *>(eHandle);
+
+    swtich(event->type) {
+    case ncclProfileProxyOp:
+        return details::event_stop_proxyOp(eHandle);
+    case ncclProfileProxyStep:
+        return details::event_stop_proxyStep(eHandle);
+    default:
+        logger::error("Event stop called with unknown proxy type");
+        return ncclInvalidArgument; // Unsupported proxy type
+    }
+}
+} // namespace ncclsee::v4::proxy

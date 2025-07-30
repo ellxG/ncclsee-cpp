@@ -12,25 +12,17 @@
 
 namespace ncclsee::v4::group {
 inline ncclResult_t event_stop(void *eHandle) {
-    logger::debug("NCCLSEE Profiler event stop for group");
+    logger::debug("Event stop for group");
 
-    Group *event = reinterpret_cast<Group *>(eHandle);
-    if (!event) {
-        logger::error(
-            "NCCLSEE Profiler event stop called with null event handle");
-        return ncclInvalidUsage;
-    }
+    auto *event = reinterpret_cast<Group *>(eHandle);
 
-    // Set the stop time for the group event
     event->stop = time_point_t::clock::now();
 
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    // Calculate the duration of the group event
-    logger::trace(
-        "NCCLSEE Profiler group event stopped at index {} with duration {}",
-        event->idx, duration);
+    logger::debug("Group event stopped (idx: {}). Duration: {} seconds",
+                  event->idx, duration);
 
     return ncclSuccess;
 }

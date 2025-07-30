@@ -31,7 +31,7 @@ const int ncclsee_init_logger = []() {
     }();
 
     logger::set_pattern(logger::fmt_lib::format(
-        "%^[%Y-%m-%d %H:%M:%S.%e] [host: {}] [device: {}]%$ %v",
+        "%^[%Y-%m-%d %H:%M:%S.%e] [host: {}] [device: {}] [NCCLSEE]%$ %v",
         hostname ? hostname : "unknown", device_id ? device_id : "unknown"));
 
     // Load environment variable for log level

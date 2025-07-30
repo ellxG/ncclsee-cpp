@@ -13,24 +13,12 @@
 namespace ncclsee::v4::collectives {
 inline ncclResult_t event_start(void *context, void **eHandle,
                                 ncclProfilerEventDescr_v4_t *eDescr) {
-    if (eDescr->type != ncclProfileColl) {
-        logger::error(
-            "NCCLSEE Profiler event start called with non-collective type");
-        return ncclInvalidUsage;
-    }
-
-    if (eDescr->coll.func == nullptr) {
-        logger::warn("NCCLSEE Profiler event start called with null collective "
-                     "function");
-    } else {
-        logger::debug(
-            "NCCLSEE Profiler event start for collective (function: {})",
-            eDescr->coll.func);
-    }
+    logger::debug("Event start for collective (function: {})",
+                  eDescr->coll.func);
 
     auto *ctx = static_cast<ncclsee::v4::Context *>(context);
     if (!ctx) {
-        logger::error("NCCLSEE Profiler event start called with null context");
+        logger::error("Event start called with null context");
         return ncclInvalidUsage;
     }
 
@@ -44,10 +32,9 @@ inline ncclResult_t event_start(void *context, void **eHandle,
 
     *eHandle = &coll_event;
 
-    logger::trace(
-        "NCCLSEE Profiler collective event started from rank {}: {} ({} x {})",
-        coll_event.rank, coll_event.coll.func, coll_event.coll.count,
-        coll_event.coll.datatype);
+    logger::debug("Collective event started from rank {}: {} ({} x {})",
+                  coll_event.rank, coll_event.coll.func, coll_event.coll.count,
+                  coll_event.coll.datatype);
 
     return ncclSuccess;
 }

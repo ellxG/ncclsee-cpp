@@ -14,11 +14,11 @@
 namespace ncclsee::v4::group {
 inline ncclResult_t event_start(void *context, void **eHandle,
                                 ncclProfilerEventDescr_v4_t *eDescr) {
-    logger::debug("NCCLSEE Profiler event start for group");
+    logger::debug("Event start for group");
 
     auto *ctx = static_cast<ncclsee::v4::Context *>(context);
     if (!ctx) {
-        logger::error("NCCLSEE Profiler event start called with null context");
+        logger::error("Event start called with null context");
         return ncclInvalidUsage;
     }
 
@@ -34,8 +34,7 @@ inline ncclResult_t event_start(void *context, void **eHandle,
 
     *eHandle = &group_event;
 
-    logger::trace("NCCLSEE Profiler group event started from rank {}",
-                  group_event.rank);
+    logger::debug("Group event started from rank {}", group_event.rank);
 
     return ncclSuccess;
 }

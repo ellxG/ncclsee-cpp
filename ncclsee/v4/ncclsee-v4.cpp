@@ -33,7 +33,7 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
                   ncclDebugLogger_t logfn) {
     start_time = time_point_t::clock::now();
 
-    logger::info("NCCLSEE Profiler initialization started");
+    logger::info("Initialization started");
 
     logger::info(
         "Communicator \"{}\" (hash: {}) with {} nodes, {} ranks, rank {}",
@@ -47,8 +47,7 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
                          __ATOMIC_RELAXED);
     });
 
-    logger::info("NCCLSEE Profiler event activation mask set to {}",
-                 *eActivationMask);
+    logger::info("Event activation mask set to {}", *eActivationMask);
 
     logger::debug("Collective profiling is enabled: {}",
                   (*eActivationMask & ncclProfileColl) ? "yes" : "no");
@@ -61,11 +60,11 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
 
     *context = new ncclsee::v4::Context();
     if (!*context) {
-        logger::error("Failed to allocate context for NCCLSEE Profiler");
+        logger::error("Failed to allocate context");
         return ncclSystemError;
     }
 
-    logger::info("NCCLSEE Profiler initialized successfully");
+    logger::info("Initialized successfully");
 
     return ncclSuccess;
 }
@@ -76,7 +75,7 @@ ncclResult_t finalize(void *context) {
     const auto duration =
         std::chrono::duration<double>(end_time - start_time).count();
 
-    logger::info("NCCLSEE Profiler finalizing after {} seconds", duration);
+    logger::info("Finalizing after {} seconds", duration);
 
     ncclsee::v4::cupti::finalize();
 
@@ -84,18 +83,18 @@ ncclResult_t finalize(void *context) {
         delete static_cast<ncclsee::v4::Context *>(context);
         context = nullptr;
     } else {
-        logger::error("NCCLSEE Profiler finalize called with null context");
+        logger::error("Finalize called with null context");
         return ncclInvalidUsage;
     }
 
-    logger::info("NCCLSEE Profiler shutdown complete");
+    logger::info("Shutdown complete");
 
     return ncclSuccess;
 }
 
 ncclResult_t event_start(void *context, void **eHandle,
                          ncclProfilerEventDescr_v4_t *eDescr) {
-    logger::trace("NCCLSEE Profiler event start for type {}", eDescr->type);
+    logger::trace("Event start for type {}", eDescr->type);
 
     switch (eDescr->type) {
     case ncclProfileGroup:

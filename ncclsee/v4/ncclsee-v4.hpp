@@ -4,14 +4,13 @@
 #include <nccl/profiler.h>
 
 namespace ncclsee::v4 {
-static const char* plugin_name = "NCCLSEE-Profiler-v4";
+static const char *plugin_name = "NCCLSEE-Profiler-v4";
 
 ncclResult_t init(void **context, int *eActivationMask, const char *commName,
                   uint64_t commHash, int nNodes, int nranks, int rank,
                   ncclDebugLogger_t logfn);
 
 ncclResult_t finalize(void *context);
-
 
 ncclResult_t event_start(void *context, void **eHandle,
                          ncclProfilerEventDescr_v4_t *eDescr);

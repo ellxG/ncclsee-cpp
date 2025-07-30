@@ -7,14 +7,23 @@
 #include "ncclsee/v4/utils/logger.hpp"
 #include "ncclsee/v4/utils/utils.hpp"
 
+#include "ncclsee/v4/events/context.hpp"
+#include "ncclsee/v4/events/event.hpp"
+
 namespace ncclsee::v4::p2p {
 inline ncclResult_t event_stop(void *eHandle) {
-    const auto *eDescr =
-        reinterpret_cast<ncclProfilerEventDescr_v4_t *>(eHandle);
+    logger::debug("Event stop for P2P");
 
-    logger::debug(
-        "NCCLSEE Profiler event stop for P2P (function: {}, peer: {})",
-        eDescr->p2p.func, eDescr->p2p.peer);
+    auto *event = static_cast<P2P *>(eHandle);
+
+    event->stop = time_point_t::clock::now(); // Set the stop time
+
+    const auto duration =
+        std::chrono::duration<double>(event->stop - event->start).count();
+
+    logger::debug("Event P2P stopped (idx: {}, function: {}, peer: {}). "
+                  "Duration: {} seconds",
+                  event->idx, event->p2p.func, event->p2p.peer, duration);
 
     return ncclSuccess;
 }
