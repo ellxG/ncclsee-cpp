@@ -67,14 +67,25 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
         start = time_point_t::clock::now();
     }
 
+    virtual double duration() const {
+        if (stop == time_point_t()) {
+            return 0.0; // Event has not stopped yet
+        }
+        return std::chrono::duration<double>(stop - start).count();
+    }
+
     inline void report(int level = 0) const {
-        const auto duration =
-            std::chrono::duration<double>(stop - start).count();
+        const auto children_accumulated_time =
+            std::accumulate(children.begin(), children.end(), 0.0,
+                            [](double sum, const EventBase *child) {
+                                return sum + child->duration();
+                            });
 
         std::string tabs = std::string(level * 2, ' ');
-        logger::trace("{}{} (rank: {}, idx: {}, children: {}). Duration: {} s.",
+        logger::trace("{}{} (rank: {}, idx: {}, children: {}). Duration: {} s. "
+                      "Children accumulated time: {} s",
                       tabs, type_to_str(type), rank, idx, children.size(),
-                      duration);
+                      duration(), children_accumulated_time);
     };
 
     void report_parent() {
@@ -92,16 +103,41 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
     }
 };
 
-struct Collective : public EventBase {};
-struct P2P : public EventBase {};
-struct ProxyOp : public EventBase {};
-struct ProxyStep : public EventBase {};
-struct ProxyCtrl : public EventBase {};
-struct Net : public EventBase {};
-struct KernelCh : public EventBase {};
+struct Collective : public EventBase {
+    using EventBase::EventBase;
+};
+struct P2P : public EventBase {
+    using EventBase::EventBase;
+};
+struct ProxyOp : public EventBase {
+    using EventBase::EventBase;
+};
+struct ProxyStep : public EventBase {
+    using EventBase::EventBase;
+};
+struct ProxyCtrl : public EventBase {
+    using EventBase::EventBase;
+};
+struct Net : public EventBase {
+    using EventBase::EventBase;
+};
+
+struct KernelCh : public EventBase {
+    using EventBase::EventBase;
+
+    uint64_t ptimer_start;
+    uint64_t ptimer_stop;
+
+    double duration() const override {
+        if (ptimer_stop == 0) {
+            return 0.0; // Event has not stopped yet
+        }
+        return utils::ptimers_to_secs(ptimer_start, ptimer_stop);
+    }
+};
 
 struct Group : public EventBase {
-    double kernel_accumulated_time = 0.0;
+    using EventBase::EventBase;
 };
 
 } // namespace ncclsee::v4

@@ -17,25 +17,23 @@ inline ncclResult_t event_record(void *eHandle,
     auto *event = static_cast<EventBase *>(eHandle);
 
     switch (eState) {
-    case ncclProfilerKernelChStop:
+    case ncclProfilerKernelChStop: {
         logger::debug("KernelCh: Stopping channel for event idx: {}",
                       event->idx);
+        auto *kernel_event = static_cast<KernelCh *>(event);
+        kernel_event->ptimer_stop = eStateArgs->kernelCh.pTimer;
         break;
+    }
     default:
         logger::warn("Event record called with unknown kernel state: {}",
                      int(eState));
         break;
     }
 
-    event->stop = time_point_t::clock::now();
-
-    const auto duration = utils::ptimers_to_secs(event->kernelCh.pTimer,
-                                                 eStateArgs->kernelCh.pTimer);
-
-    logger::debug("Event kernelCh recorded (rank: {}, idx: {}, pTimer: {}). "
-                  "Duration: {} seconds",
-                  event->rank, event->idx, eStateArgs->kernelCh.pTimer,
-                  duration);
+    logger::debug("Event kernelCh recorded (rank: {}, idx: {}, channel ID: "
+                  "{}). Duration: {} seconds",
+                  event->rank, event->idx, event->kernelCh.channelId,
+                  event->duration());
 
     return ncclSuccess;
 }

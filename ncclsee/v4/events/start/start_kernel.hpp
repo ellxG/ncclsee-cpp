@@ -25,6 +25,7 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     kernel_event.idx = ctx->kernel_ch.size() - 1;
     kernel_event.ctx = ctx;
     kernel_event.parentObj = eDescr->parentObj;
+    kernel_event.ptimer_start = eDescr->kernelCh.pTimer;
 
     auto *parent = reinterpret_cast<EventBase *>(kernel_event.parentObj);
     switch (parent->type) {

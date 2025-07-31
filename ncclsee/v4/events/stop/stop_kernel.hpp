@@ -14,14 +14,12 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     auto *event = reinterpret_cast<KernelCh *>(eHandle);
 
-    event->stop = time_point_t::clock::now(); // Set the stop time
-
-    const auto duration =
-        std::chrono::duration<double>(event->stop - event->start).count();
+    event->stop = time_point_t::clock::now();
 
     logger::debug("Event kernel stopped (rank: {}, idx: {}, channel ID: {}). "
                   "Duration: {} seconds",
-                  event->rank, event->idx, event->kernelCh.channelId, duration);
+                  event->rank, event->idx, event->kernelCh.channelId,
+                  event->duration());
 
     event->report_parent();
 
