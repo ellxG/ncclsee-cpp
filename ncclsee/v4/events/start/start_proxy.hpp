@@ -24,14 +24,17 @@ inline ncclResult_t event_start_proxyOp(void *context, void **eHandle,
     auto &proxy_op_event = ctx->proxy_op.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(proxy_op_event) = *eDescr;
 
-    proxy_op_event.idx = ctx->proxy_op.size() - 1; // Set the index
+    proxy_op_event.idx = ctx->proxy_op.size() - 1;
     proxy_op_event.ctx = ctx;
+    proxy_op_event.parentObj = eDescr->parentObj;
+
     proxy_op_event.start = time_point_t::clock::now();
 
     *eHandle = &proxy_op_event;
 
-    logger::debug("ProxyOp event started from rank {}: PID {}",
-                  proxy_op_event.rank, proxy_op_event.proxyOp.pid);
+    logger::debug("Event proxyOp started (rank: {}, idx: {}, pid: {}",
+                  proxy_op_event.rank, proxy_op_event.idx,
+                  proxy_op_event.proxyOp.pid);
 
     return ncclSuccess;
 }
@@ -50,14 +53,17 @@ inline ncclResult_t event_start_proxyStep(void *context, void **eHandle,
     auto &proxy_step_event = ctx->proxy_step.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(proxy_step_event) = *eDescr;
 
-    proxy_step_event.idx = ctx->proxy_step.size() - 1; // Set the index
+    proxy_step_event.idx = ctx->proxy_step.size() - 1;
     proxy_step_event.ctx = ctx;
+    proxy_step_event.parentObj = eDescr->parentObj;
+
     proxy_step_event.start = time_point_t::clock::now();
 
     *eHandle = &proxy_step_event;
 
-    logger::debug("ProxyStep event started from rank {}: Step {}",
-                  proxy_step_event.rank, proxy_step_event.proxyStep.step);
+    logger::debug("Event proxyStep started (rank: {}, idx: {}, step: {})",
+                  proxy_step_event.rank, proxy_step_event.idx,
+                  proxy_step_event.proxyStep.step);
 
     return ncclSuccess;
 }
@@ -76,13 +82,16 @@ inline ncclResult_t event_start_proxyCtrl(void *context, void **eHandle,
     auto &proxy_ctrl_event = ctx->proxy_ctrl.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(proxy_ctrl_event) = *eDescr;
 
-    proxy_ctrl_event.idx = ctx->proxy_ctrl.size() - 1; // Set the index
+    proxy_ctrl_event.idx = ctx->proxy_ctrl.size() - 1;
     proxy_ctrl_event.ctx = ctx;
+    proxy_ctrl_event.parentObj = eDescr->parentObj;
+
     proxy_ctrl_event.start = time_point_t::clock::now();
 
     *eHandle = &proxy_ctrl_event;
 
-    logger::debug("ProxyCtrl event started from rank {}");
+    logger::debug("Event proxyCtrl started (rank: {}, idx: {}).",
+                  proxy_ctrl_event.rank, proxy_ctrl_event.idx);
 
     return ncclSuccess;
 }
@@ -101,7 +110,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     case ncclProfileProxyCtrl:
         return details::event_start_proxyCtrl(context, eHandle, eDescr);
     default:
-        logger::error("Event start called with unknown proxy type {}", eDescr->type);
+        logger::error("Event start called with unknown proxy type {}",
+                      eDescr->type);
         return ncclInvalidArgument; // Unsupported proxy type
     }
 }

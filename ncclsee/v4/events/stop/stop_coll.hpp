@@ -19,9 +19,11 @@ inline ncclResult_t event_stop(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("Event collective stopped (idx: {}, function: {}). Duration: "
+    logger::debug("Event collective stopped (rank: {}, idx: {}, func: {}, "
+                  "count: {}, datatype: {}) Duration: "
                   "{} seconds",
-                  event->idx, event->coll.func, duration);
+                  event->rank, event->idx, event->coll.func, event->coll.count,
+                  event->coll.datatype, duration);
 
     return ncclSuccess;
 }

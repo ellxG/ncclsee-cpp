@@ -26,12 +26,19 @@ inline ncclResult_t event_start(void *context, void **eHandle,
 
     kernel_event.idx = ctx->kernel_ch.size() - 1;
     kernel_event.ctx = ctx;
+    kernel_event.parentObj = eDescr->parentObj;
+
+    if (kernel_event.parentObj == nullptr) {
+        logger::error("Event kernel start called with null parent object");
+    }
+
     kernel_event.start = std::chrono::system_clock::now();
 
     *eHandle = &kernel_event;
 
-    logger::debug("Kernel event started from rank {}: channel ID {}",
-                  kernel_event.rank, kernel_event.kernelCh.channelId);
+    logger::debug("Event kernel started (rank: {}, idx: {}, channel ID: {}).",
+                  kernel_event.rank, kernel_event.idx,
+                  kernel_event.kernelCh.channelId);
 
     return ncclSuccess;
 }

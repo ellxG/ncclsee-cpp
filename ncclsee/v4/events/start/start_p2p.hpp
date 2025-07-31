@@ -23,14 +23,18 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     auto &p2p_event = ctx->p2p.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(p2p_event) = *eDescr;
 
-    p2p_event.idx = ctx->p2p.size() - 1; // Set the index of the event
+    p2p_event.idx = ctx->p2p.size() - 1;
     p2p_event.ctx = ctx;
+    p2p_event.parentObj = eDescr->parentObj;
+
     p2p_event.start = time_point_t::clock::now();
 
     *eHandle = &p2p_event;
 
-    logger::debug("P2P event started from rank {}: {} ({} x {})", eDescr->rank,
-                  eDescr->p2p.func, eDescr->p2p.count, eDescr->p2p.datatype);
+    logger::debug("Event P2P started (rank: {}, idx: {}, func: {}, count: {}, "
+                  "datatype: {})",
+                  p2p_event.rank, p2p_event.idx, p2p_event.p2p.func,
+                  p2p_event.p2p.count, p2p_event.p2p.datatype);
 
     return ncclSuccess;
 }

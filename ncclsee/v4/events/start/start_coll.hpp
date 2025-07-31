@@ -24,15 +24,18 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     auto &coll_event = ctx->coll.back();
     static_cast<ncclProfilerEventDescr_v4_t &>(coll_event) = *eDescr;
 
-    coll_event.idx = ctx->coll.size() - 1; // Set the index of the event
+    coll_event.idx = ctx->coll.size() - 1;
     coll_event.ctx = ctx;
+    coll_event.parentObj = eDescr->parentObj;
+
     coll_event.start = time_point_t::clock::now();
 
     *eHandle = &coll_event;
 
-    logger::debug("Collective event started from rank {}: {} ({} x {})",
-                  coll_event.rank, coll_event.coll.func, coll_event.coll.count,
-                  coll_event.coll.datatype);
+    logger::debug("Event collective started (rank: {}, idx: {}, func: {}, "
+                  "count: {}, datatype: {})",
+                  coll_event.rank, coll_event.idx, coll_event.coll.func,
+                  coll_event.coll.count, coll_event.coll.datatype);
 
     return ncclSuccess;
 }

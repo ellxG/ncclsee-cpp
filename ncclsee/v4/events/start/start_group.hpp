@@ -25,13 +25,16 @@ inline ncclResult_t event_start(void *context, void **eHandle,
 
     static_cast<ncclProfilerEventDescr_v4_t &>(group_event) = *eDescr;
 
-    group_event.idx = ctx->groups.size() - 1; // Set the index of the event
+    group_event.idx = ctx->groups.size() - 1;
     group_event.ctx = ctx;
+    group_event.parentObj = eDescr->parentObj;
+
     group_event.start = time_point_t::clock::now();
 
     *eHandle = &group_event;
 
-    logger::debug("Group event started from rank {}", group_event.rank);
+    logger::debug("Event group started (rank: {}, idx: {}).",
+                  group_event.rank, group_event.idx);
 
     return ncclSuccess;
 }

@@ -21,9 +21,9 @@ inline ncclResult_t event_stop_proxyOp(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("ProxyOp stopped (idx: {}, pid: {}). "
+    logger::debug("Event proxyOp stopped (rank: {}, idx: {}, pid: {}). "
                   "Duration: {} seconds",
-                  event->idx, event->proxyOp.pid, duration);
+                  event->rank, event->idx, event->proxyOp.pid, duration);
 
     return ncclSuccess;
 }
@@ -38,8 +38,9 @@ inline ncclResult_t event_stop_proxyStep(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("ProxyStep stopped (idx: {}, step: {}). Duration: {} seconds",
-                  event->idx, event->proxyStep.step, duration);
+    logger::debug("Event proxyStep stopped (rank: {}, idx: {}, step: {}). "
+                  "Duration: {} seconds",
+                  event->rank, event->idx, event->proxyStep.step, duration);
 
     return ncclSuccess;
 }
@@ -54,8 +55,9 @@ inline ncclResult_t event_stop_proxtCtrl(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("ProxyCtrl stopped (idx: {}). Duration: {} seconds",
-                  event->idx, duration);
+    logger::debug(
+        "Event proxyCtrl stopped (rank: {}, idx: {}). Duration: {} seconds",
+        event->rank, event->idx, duration);
 
     return ncclSuccess;
 }

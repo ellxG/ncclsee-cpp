@@ -19,9 +19,10 @@ inline ncclResult_t event_stop(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("Event P2P stopped (idx: {}, function: {}, peer: {}). "
-                  "Duration: {} seconds",
-                  event->idx, event->p2p.func, event->p2p.peer, duration);
+    logger::debug("Event P2P stopped (rank: {}, idx: {}, func: {}, "
+                  "count: {}, datatype: {}) Duration: {} seconds",
+                  event->rank, event->idx, event->p2p.func, event->p2p.count,
+                  event->p2p.datatype, duration);
 
     return ncclSuccess;
 }

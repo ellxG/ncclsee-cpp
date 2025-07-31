@@ -27,8 +27,15 @@ inline ncclResult_t event_record(void *eHandle,
         break;
     }
 
-    logger::debug("KernelCh event recorded (idx: {}, pTimer: {}).", event->idx,
-                  eStateArgs->kernelCh.pTimer);
+    event->stop = time_point_t::clock::now();
+
+    const auto duration = utils::ptimers_to_secs(event->kernelCh.pTimer,
+                                                 eStateArgs->kernelCh.pTimer);
+
+    logger::debug("Event kernelCh recorded (rank: {}, idx: {}, pTimer: {}). "
+                  "Duration: {} seconds",
+                  event->rank, event->idx, eStateArgs->kernelCh.pTimer,
+                  duration);
 
     return ncclSuccess;
 }

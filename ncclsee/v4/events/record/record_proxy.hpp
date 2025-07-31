@@ -75,8 +75,8 @@ event_record_proxyStep(void *eHandle, ncclProfilerEventState_v4_t eState,
         break;
     }
 
-    logger::debug("ProxyStep event recorded (idx: {}, transSize: {}).",
-                  event->idx, eStateArgs->proxyStep.transSize);
+    logger::debug("ProxyStep event recorded (rank:{}, idx: {}, transSize: {}).",
+                  event->rank, event->idx, eStateArgs->proxyStep.transSize);
 
     return ncclSuccess;
 }
@@ -121,8 +121,9 @@ event_record_proxyCtrl(void *eHandle, ncclProfilerEventState_v4_t eState,
         break;
     }
 
-    logger::debug("ProxyCtrl event recorded (idx: {}, appendedProxyOps: {}).",
-                  event->idx, eStateArgs->proxyCtrl.appendedProxyOps);
+    logger::debug(
+        "ProxyCtrl event recorded (rank:{}, idx: {}, appendedProxyOps: {}).",
+        event->rank, event->idx, eStateArgs->proxyCtrl.appendedProxyOps);
 
     return ncclSuccess;
 }

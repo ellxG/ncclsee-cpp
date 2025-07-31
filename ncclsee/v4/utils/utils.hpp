@@ -19,4 +19,9 @@ inline auto time_point_to_fmt(const ncclsee::v4::time_point_t &time_point,
     return std::string(time_buffer);
 }
 
+inline auto ptimers_to_secs(const uint64_t &begin, const uint64_t &end) -> double {
+    // 1 tick = 1 ns
+    return static_cast<double>(end - begin) / 1e9; // Convert to seconds
+}
+
 } // namespace ncclsee::v4::utils
