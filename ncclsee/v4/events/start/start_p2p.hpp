@@ -19,13 +19,15 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->p2p.emplace_back(); // Add a new P2P event to the pool
+    ctx->p2p.emplace_back(*eDescr);
     auto &p2p_event = ctx->p2p.back();
-    static_cast<ncclProfilerEventDescr_v4_t &>(p2p_event) = *eDescr;
 
     p2p_event.idx = ctx->p2p.size() - 1;
     p2p_event.ctx = ctx;
     p2p_event.parentObj = eDescr->parentObj;
+
+    auto *parent = reinterpret_cast<Group *>(p2p_event.parentObj);
+    parent->children.insert(&p2p_event);
 
     p2p_event.start = time_point_t::clock::now();
 
@@ -35,6 +37,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
                   "datatype: {})",
                   p2p_event.rank, p2p_event.idx, p2p_event.p2p.func,
                   p2p_event.p2p.count, p2p_event.p2p.datatype);
+
+    parent->report_parent();
 
     return ncclSuccess;
 }

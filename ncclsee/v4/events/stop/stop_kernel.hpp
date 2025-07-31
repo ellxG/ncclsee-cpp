@@ -23,6 +23,8 @@ inline ncclResult_t event_stop(void *eHandle) {
                   "Duration: {} seconds",
                   event->rank, event->idx, event->kernelCh.channelId, duration);
 
+    event->report_parent();
+
     return ncclSuccess;
 }
 } // namespace ncclsee::v4::kernel

@@ -20,8 +20,10 @@ inline ncclResult_t event_stop(void *eHandle) {
         std::chrono::duration<double>(event->stop - event->start).count();
 
     logger::debug(
-        "Event group stopped (rank: {}, idx: {}). Duration: {} seconds",
-        event->rank, event->idx, duration);
+        "Event group stopped (rank: {}, idx: {}, children: {}). Duration: {} seconds",
+        event->rank, event->idx, event->children.size(), duration);
+
+    event->report_parent();
 
     return ncclSuccess;
 }

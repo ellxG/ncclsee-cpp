@@ -19,14 +19,30 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->kernel_ch.emplace_back(); // Add a new kernel event to the pool
-
+    ctx->kernel_ch.emplace_back(*eDescr);
     auto &kernel_event = ctx->kernel_ch.back();
-    static_cast<ncclProfilerEventDescr_v4_t &>(kernel_event) = *eDescr;
 
     kernel_event.idx = ctx->kernel_ch.size() - 1;
     kernel_event.ctx = ctx;
     kernel_event.parentObj = eDescr->parentObj;
+
+    auto *parent = reinterpret_cast<EventBase *>(kernel_event.parentObj);
+    switch (parent->type) {
+    case ncclProfileColl: {
+        auto *coll_parent = reinterpret_cast<Collective *>(parent);
+        coll_parent->children.insert(&kernel_event);
+        break;
+    }
+    case ncclProfileP2p: {
+        auto *p2p_parent = reinterpret_cast<P2P *>(parent);
+        p2p_parent->children.insert(&kernel_event);
+        break;
+    }
+    default:
+        logger::error(
+            "Event kernel start called with unknown parent object type");
+        break;
+    }
 
     if (kernel_event.parentObj == nullptr) {
         logger::error("Event kernel start called with null parent object");
@@ -39,6 +55,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     logger::debug("Event kernel started (rank: {}, idx: {}, channel ID: {}).",
                   kernel_event.rank, kernel_event.idx,
                   kernel_event.kernelCh.channelId);
+
+    parent->report_parent();
 
     return ncclSuccess;
 }

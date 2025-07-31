@@ -1,6 +1,6 @@
 #pragma once
 
-#include <array>
+#include <deque>
 #include <atomic>
 
 #include "ncclsee/v4/events/event.hpp"
@@ -10,7 +10,7 @@ namespace ncclsee::v4 {
 static constexpr size_t POOL_SIZE = 1024; // Size of the event pool
 
 struct Context {
-    template <typename T> using EventPool = std::vector<T>;
+    template <typename T> using EventPool = std::deque<T>;
 
     EventPool<struct Group> groups;         // Pool for group events
     EventPool<struct Collective> coll;      // Pool for collective events

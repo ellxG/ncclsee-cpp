@@ -21,9 +21,13 @@ inline ncclResult_t event_stop_proxyOp(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("Event proxyOp stopped (rank: {}, idx: {}, pid: {}). "
-                  "Duration: {} seconds",
-                  event->rank, event->idx, event->proxyOp.pid, duration);
+    logger::debug(
+        "Event proxyOp stopped (rank: {}, idx: {}, pid: {}, children: {}). "
+        "Duration: {} seconds",
+        event->rank, event->idx, event->proxyOp.pid, event->children.size(),
+        duration);
+
+    event->report_parent();
 
     return ncclSuccess;
 }
@@ -38,14 +42,18 @@ inline ncclResult_t event_stop_proxyStep(void *eHandle) {
     const auto duration =
         std::chrono::duration<double>(event->stop - event->start).count();
 
-    logger::debug("Event proxyStep stopped (rank: {}, idx: {}, step: {}). "
-                  "Duration: {} seconds",
-                  event->rank, event->idx, event->proxyStep.step, duration);
+    logger::debug(
+        "Event proxyStep stopped (rank: {}, idx: {}, step: {}, children: {}). "
+        "Duration: {} seconds",
+        event->rank, event->idx, event->proxyStep.step, event->children.size(),
+        duration);
+
+    event->report_parent();
 
     return ncclSuccess;
 }
 
-inline ncclResult_t event_stop_proxtCtrl(void *eHandle) {
+inline ncclResult_t event_stop_proxyCtrl(void *eHandle) {
     logger::debug("Event stop for proxyCtrl operation");
 
     auto *event = reinterpret_cast<ProxyCtrl *>(eHandle);
@@ -75,7 +83,7 @@ inline ncclResult_t event_stop(void *eHandle) {
     case ncclProfileProxyStep:
         return details::event_stop_proxyStep(eHandle);
     case ncclProfileProxyCtrl:
-        return details::event_stop_proxtCtrl(eHandle);
+        return details::event_stop_proxyCtrl(eHandle);
     default:
         logger::error("Event stop called with unknown proxy type");
         return ncclInvalidArgument; // Unsupported proxy type

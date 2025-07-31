@@ -20,13 +20,15 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->coll.emplace_back(); // Add a new Collective event to the pool
+    ctx->coll.emplace_back(*eDescr);
     auto &coll_event = ctx->coll.back();
-    static_cast<ncclProfilerEventDescr_v4_t &>(coll_event) = *eDescr;
 
     coll_event.idx = ctx->coll.size() - 1;
     coll_event.ctx = ctx;
     coll_event.parentObj = eDescr->parentObj;
+
+    auto *parent = reinterpret_cast<Group *>(coll_event.parentObj);
+    parent->children.insert(&coll_event);
 
     coll_event.start = time_point_t::clock::now();
 
@@ -36,6 +38,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
                   "count: {}, datatype: {})",
                   coll_event.rank, coll_event.idx, coll_event.coll.func,
                   coll_event.coll.count, coll_event.coll.datatype);
+
+    parent->report_parent();
 
     return ncclSuccess;
 }

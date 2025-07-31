@@ -19,11 +19,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->groups.emplace_back(); // Add a new Group event to the pool
-
+    ctx->groups.emplace_back(*eDescr);
     auto &group_event = ctx->groups.back();
-
-    static_cast<ncclProfilerEventDescr_v4_t &>(group_event) = *eDescr;
 
     group_event.idx = ctx->groups.size() - 1;
     group_event.ctx = ctx;
