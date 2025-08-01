@@ -11,11 +11,30 @@
 
 namespace ncclsee::v4 {
 
-static constexpr size_t POOL_SIZE = 65536;
+static constexpr size_t DEFAULT_POOL_SIZE = 65536;
+
+static const char *NCCLSEE_POOL_SIZE_ENV = "NCCLSEE_POOL_SIZE";
+
+static const size_t NCCLSEE_POOL_SIZE = []() {
+    size_t pool_size = DEFAULT_POOL_SIZE;
+
+    const char *env_size = std::getenv(NCCLSEE_POOL_SIZE_ENV);
+
+    if (env_size) {
+        try {
+            pool_size = std::stoul(env_size);
+        } catch (const std::exception &e) {
+            logger::warn("Invalid value for {}: {}. Using default size {}.",
+                         NCCLSEE_POOL_SIZE_ENV, env_size, DEFAULT_POOL_SIZE);
+        }
+    }
+
+    logger::debug("Event pool size: {}", pool_size);
+
+    return pool_size;
+}();
 
 struct Context {
-    // template <typename T> using EventPool = std::deque<T>;
-
     EventPool<Group> groups;         // Pool for group events
     EventPool<Collective> coll;      // Pool for collective events
     EventPool<P2P> p2p;              // Pool for P2P events
@@ -26,9 +45,10 @@ struct Context {
     EventPool<KernelCh> kernel_ch;   // Pool for kernel channel events
 
     Context()
-        : groups(POOL_SIZE), coll(POOL_SIZE), p2p(POOL_SIZE),
-          proxy_op(POOL_SIZE), proxy_step(POOL_SIZE), proxy_ctrl(POOL_SIZE),
-          net_plugin(POOL_SIZE), kernel_ch(POOL_SIZE) {}
+        : groups(NCCLSEE_POOL_SIZE), coll(NCCLSEE_POOL_SIZE),
+          p2p(NCCLSEE_POOL_SIZE), proxy_op(NCCLSEE_POOL_SIZE),
+          proxy_step(NCCLSEE_POOL_SIZE), proxy_ctrl(NCCLSEE_POOL_SIZE),
+          net_plugin(NCCLSEE_POOL_SIZE), kernel_ch(NCCLSEE_POOL_SIZE) {}
 
     static auto &add_event_to_pool(auto &container, void *context,
                                    void **eHandle,
