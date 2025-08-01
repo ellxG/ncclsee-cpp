@@ -2,8 +2,8 @@
 
 #include <nccl/profiler.h>
 
-#include "ncclsee/v4/utils/logger.hpp"
-#include "ncclsee/v4/utils/utils.hpp"
+#include "ncclsee/utils/logger.hpp"
+#include "ncclsee/utils/utils.hpp"
 
 #include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
@@ -14,7 +14,7 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     auto *event = reinterpret_cast<P2P *>(eHandle);
 
-    event->stop = time_point_t::clock::now();
+    event->stop = time_point_t::clock::now(); // Set the stop time
 
     logger::debug("Event P2P stopped (rank: {}, idx: {}, func: {}, "
                   "count: {}, datatype: {}, children: {}) Duration: {} seconds",

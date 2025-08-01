@@ -2,8 +2,8 @@
 
 #include <nccl/profiler.h>
 
-#include "ncclsee/v4/utils/logger.hpp"
-#include "ncclsee/v4/utils/utils.hpp"
+#include "ncclsee/utils/logger.hpp"
+#include "ncclsee/utils/utils.hpp"
 
 #include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"

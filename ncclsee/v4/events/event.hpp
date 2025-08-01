@@ -5,7 +5,7 @@
 
 #include <nccl/profiler_v4.h>
 
-#include "ncclsee/v4/utils/types.hpp"
+#include "ncclsee/utils/types.hpp"
 
 // Event hierarchy in v4:
 // Group event

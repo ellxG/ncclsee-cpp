@@ -5,7 +5,7 @@
 #include <chrono>
 #include <string>
 
-#include "ncclsee/v4/utils/types.hpp"
+#include "ncclsee/utils/types.hpp"
 
 namespace ncclsee::v4::utils {
 

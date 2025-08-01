@@ -4,8 +4,8 @@
 #include <iostream>
 #include <mutex>
 
-#include "ncclsee/v4/utils/logger.hpp"
-#include "ncclsee/v4/utils/utils.hpp"
+#include "ncclsee/utils/logger.hpp"
+#include "ncclsee/utils/utils.hpp"
 
 #include "ncclsee/v4/events/record/record.hpp"
 #include "ncclsee/v4/events/start/start.hpp"
