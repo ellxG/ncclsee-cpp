@@ -4,7 +4,6 @@
 #include <iostream>
 #include <mutex>
 
-#include "ncclsee/v4/utils/cupti_helpers.hpp"
 #include "ncclsee/v4/utils/logger.hpp"
 #include "ncclsee/v4/utils/utils.hpp"
 

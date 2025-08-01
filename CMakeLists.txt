@@ -8,7 +8,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(ncclsee SHARED
     ncclsee/ncclsee.cpp
     ncclsee/v4/ncclsee-v4.cpp
-    ncclsee/v4/utils/cupti_helpers.cpp
 )
 
 target_include_directories(ncclsee
