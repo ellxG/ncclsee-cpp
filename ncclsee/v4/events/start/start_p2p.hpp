@@ -19,10 +19,14 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->p2p.emplace_back(*eDescr);
-    auto &p2p_event = ctx->p2p.back();
+    const auto [idx, it, success] = ctx->p2p.emplace(*eDescr);
+    if (!success) {
+        logger::error("Event start failed to emplace P2P");
+        return ncclInternalError;
+    }
+    auto &p2p_event = it->second;
 
-    p2p_event.idx = ctx->p2p.size() - 1;
+    p2p_event.idx = idx;
     p2p_event.ctx = ctx;
     p2p_event.parentObj = eDescr->parentObj;
 

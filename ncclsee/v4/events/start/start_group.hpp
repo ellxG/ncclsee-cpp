@@ -19,10 +19,14 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->groups.emplace_back(*eDescr);
-    auto &group_event = ctx->groups.back();
+    const auto [idx, it, success] = ctx->groups.emplace(*eDescr);
+    if (!success) {
+        logger::error("Event start failed to emplace group");
+        return ncclInternalError;
+    }
+    auto &group_event = it->second;
 
-    group_event.idx = ctx->groups.size() - 1;
+    group_event.idx = idx;
     group_event.ctx = ctx;
     group_event.parentObj = eDescr->parentObj;
 

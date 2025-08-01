@@ -19,10 +19,14 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->kernel_ch.emplace_back(*eDescr);
-    auto &kernel_event = ctx->kernel_ch.back();
+    const auto [idx, it, success] = ctx->kernel_ch.emplace(*eDescr);
+    if (!success) {
+        logger::error("Event start failed to emplace kernel");
+        return ncclInternalError;
+    }
+    auto &kernel_event = it->second;
 
-    kernel_event.idx = ctx->kernel_ch.size() - 1;
+    kernel_event.idx = idx;
     kernel_event.ctx = ctx;
     kernel_event.parentObj = eDescr->parentObj;
     kernel_event.ptimer_start = eDescr->kernelCh.pTimer;

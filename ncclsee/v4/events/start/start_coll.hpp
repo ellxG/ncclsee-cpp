@@ -20,10 +20,14 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    ctx->coll.emplace_back(*eDescr);
-    auto &coll_event = ctx->coll.back();
+    const auto [idx, it, success] = ctx->coll.emplace(*eDescr);
+    if (!success) {
+        logger::error("Event start failed to emplace collective");
+        return ncclInternalError;
+    }
+    auto &coll_event = it->second;
 
-    coll_event.idx = ctx->coll.size() - 1;
+    coll_event.idx = idx;
     coll_event.ctx = ctx;
     coll_event.parentObj = eDescr->parentObj;
 
