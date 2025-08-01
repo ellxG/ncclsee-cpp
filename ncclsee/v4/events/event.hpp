@@ -88,9 +88,9 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
                       duration(), children_accumulated_time);
     };
 
-    void report_parent() {
+    void report_parent() const {
         if (parentObj) {
-            return reinterpret_cast<EventBase *>(parentObj)->report_parent();
+            return static_cast<EventBase *>(parentObj)->report_parent();
         }
         report_children();
     }

@@ -19,23 +19,13 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    const auto [idx, it, success] = ctx->groups.emplace(*eDescr);
-    if (!success) {
-        logger::error("Event start failed to emplace group");
-        return ncclInternalError;
-    }
-    auto &group_event = it->second;
+    const auto &event =
+        Context::add_event_to_pool(ctx->groups, ctx, eHandle, eDescr);
 
-    group_event.idx = idx;
-    group_event.ctx = ctx;
-    group_event.parentObj = eDescr->parentObj;
+    logger::debug("Event group started (rank: {}, idx: {}).", event.rank,
+                  event.idx);
 
-    group_event.start = time_point_t::clock::now();
-
-    *eHandle = &group_event;
-
-    logger::debug("Event group started (rank: {}, idx: {}).",
-                  group_event.rank, group_event.idx);
+    event.report_parent();
 
     return ncclSuccess;
 }

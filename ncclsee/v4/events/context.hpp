@@ -3,6 +3,8 @@
 #include <atomic>
 #include <deque>
 
+#include <nccl/profiler.h>
+
 #include "ncclsee/v4/events/event.hpp"
 
 #include "ncclsee/utils/EventPool.hpp"
@@ -27,6 +29,32 @@ struct Context {
         : groups(POOL_SIZE), coll(POOL_SIZE), p2p(POOL_SIZE),
           proxy_op(POOL_SIZE), proxy_step(POOL_SIZE), proxy_ctrl(POOL_SIZE),
           net_plugin(POOL_SIZE), kernel_ch(POOL_SIZE) {}
+
+    static auto &add_event_to_pool(auto &container, void *context,
+                                   void **eHandle,
+                                   ncclProfilerEventDescr_v4_t *eDescr) {
+        const auto &[idx, it, success] = container.emplace(*eDescr);
+        if (!success) {
+            logger::error("Event start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+        auto &event = it->second;
+
+        event.idx = idx;
+        event.ctx = static_cast<Context *>(context);
+        event.parentObj = eDescr->parentObj;
+
+        if (event.parentObj) {
+            auto *parent = static_cast<EventBase *>(event.parentObj);
+            parent->children.insert(&event);
+        }
+
+        event.start = time_point_t::clock::now();
+
+        *eHandle = &event;
+
+        return it->second;
+    }
 };
 
 } // namespace ncclsee::v4

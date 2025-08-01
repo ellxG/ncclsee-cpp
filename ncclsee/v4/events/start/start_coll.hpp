@@ -20,30 +20,15 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    const auto [idx, it, success] = ctx->coll.emplace(*eDescr);
-    if (!success) {
-        logger::error("Event start failed to emplace collective");
-        return ncclInternalError;
-    }
-    auto &coll_event = it->second;
-
-    coll_event.idx = idx;
-    coll_event.ctx = ctx;
-    coll_event.parentObj = eDescr->parentObj;
-
-    auto *parent = reinterpret_cast<Group *>(coll_event.parentObj);
-    parent->children.insert(&coll_event);
-
-    coll_event.start = time_point_t::clock::now();
-
-    *eHandle = &coll_event;
+    const auto &event =
+        Context::add_event_to_pool(ctx->coll, ctx, eHandle, eDescr);
 
     logger::debug("Event collective started (rank: {}, idx: {}, func: {}, "
                   "count: {}, datatype: {})",
-                  coll_event.rank, coll_event.idx, coll_event.coll.func,
-                  coll_event.coll.count, coll_event.coll.datatype);
+                  event.rank, event.idx, event.coll.func, event.coll.count,
+                  event.coll.datatype);
 
-    parent->report_parent();
+    event.report_parent();
 
     return ncclSuccess;
 }
