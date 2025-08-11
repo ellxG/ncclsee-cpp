@@ -1,40 +1,92 @@
 #pragma once
 
+#include <iostream>
 #include <mutex>
 #include <unordered_map>
 
-template <typename T> class EventPool : public std::unordered_map<size_t, T> {
-    using iterator = typename std::unordered_map<size_t, T>::iterator;
+#include <functional>
+#include <mutex>
+#include <unordered_map>
+#include <utility>
 
-    std::size_t max_size;
-    std::size_t idx;
+enum class FlushDecision { Keep, Remove };
 
-    std::mutex mtx;
+template <typename T> class EventPool {
+  public:
+    using FlushCallback = std::function<FlushDecision(size_t, const T &)>;
+
+  private:
+    std::unordered_map<size_t, T> data_;
+    std::size_t max_size_;
+    size_t next_id_ = 0;
+    FlushCallback flush_cb_;
+    mutable std::mutex mtx_;
 
   public:
-    explicit EventPool(std::size_t size) : max_size(size), idx(0) {
-        this->reserve(size);
-    }
+    explicit EventPool(std::size_t maxSize, FlushCallback cb = default_callback)
+        : max_size_(maxSize), flush_cb_(std::move(cb)) {}
+
+    ~EventPool() { flush_internal(); }
+
+    auto begin() { return data_.begin(); }
+
+    auto begin() const { return data_.begin(); }
+
+    auto end() { return data_.end(); }
+
+    auto end() const { return data_.end(); }
 
     template <typename... Args> auto emplace(Args &&...args) {
-        std::lock_guard<std::mutex> lock(mtx);
-        size_t key = idx++;
-        if (this->size() >= max_size) {
-            // If the pool is full, remove the oldest element
-            this->erase(key - max_size);
+        std::lock_guard lock(mtx_);
+
+        if (data_.size() >= max_size_) {
+            flush_internal();
         }
-        auto result = std::unordered_map<size_t, T>::emplace(
-            std::piecewise_construct, std::forward_as_tuple(key),
-            std::forward_as_tuple(args...));
-        return std::make_tuple(key, result.first, result.second);
+
+        const size_t key = next_id_++;
+        const auto &[it, success] =
+            data_.emplace(std::piecewise_construct, std::forward_as_tuple(key),
+                          std::forward_as_tuple(std::forward<Args>(args)...));
+
+        return std::make_tuple(key, it, success);
     }
 
     auto insert(const T &value) { return emplace(value); }
 
     auto insert(T &&value) { return emplace(std::move(value)); }
 
-    T &operator[](size_t key) {
-        std::lock_guard<std::mutex> lock(mtx);
-        return std::unordered_map<size_t, T>::at(key);
+    auto &at(size_t key) {
+        std::lock_guard lock(mtx_);
+        return data_.at(key);
+    }
+
+    void flush() {
+        std::lock_guard lock(mtx_);
+        flush_internal();
+    }
+
+    auto remove(size_t key) {
+        std::lock_guard lock(mtx_);
+        return data_.erase(key) > 0;
+    }
+
+    auto size() const {
+        std::lock_guard lock(mtx_);
+        return data_.size();
+    }
+
+  private:
+    static FlushDecision default_callback(size_t, const T &) {
+        return FlushDecision::Remove; // Default: always remove
+    }
+
+    void flush_internal() {
+        for (auto it = data_.begin(); it != data_.end();) {
+            if (flush_cb_(it->first, it->second) == FlushDecision::Remove) {
+                it = data_.erase(it);
+            } else {
+                ++it;
+            }
+        }
     }
 };
