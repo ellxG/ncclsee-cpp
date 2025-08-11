@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(ncclsee SHARED
     ncclsee/ncclsee.cpp
     ncclsee/v4/ncclsee-v4.cpp
+    ncclsee/v4/events/event.cpp
 )
 
 target_include_directories(ncclsee

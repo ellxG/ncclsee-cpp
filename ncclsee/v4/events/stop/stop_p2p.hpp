@@ -15,10 +15,10 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
-    logger::debug("Event P2P stopped (rank: {}, idx: {}, func: {}, "
+    logger::debug("Event P2P stopped (rank: {}, op. id: {}, func: {}, "
                   "count: {}, datatype: {}, children: {}) Duration: {} seconds",
-                  event->rank, event->idx, event->p2p.func, event->p2p.count,
-                  event->p2p.datatype, event->children.size(),
+                  event->rank, event->operation_id, event->p2p.func,
+                  event->p2p.count, event->p2p.datatype, event->children.size(),
                   event->duration());
 
     event->report_parent();

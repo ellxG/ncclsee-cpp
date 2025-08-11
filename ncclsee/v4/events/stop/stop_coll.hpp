@@ -15,12 +15,12 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
-    logger::debug("Event collective stopped (rank: {}, idx: {}, func: {}, "
+    logger::debug("Event collective stopped (rank: {}, op. id: {}, func: {}, "
                   "count: {}, datatype: {}, children: {}). Duration: "
                   "{} seconds",
-                  event->rank, event->idx, event->coll.func, event->coll.count,
-                  event->coll.datatype, event->children.size(),
-                  event->duration());
+                  event->rank, event->operation_id, event->coll.func,
+                  event->coll.count, event->coll.datatype,
+                  event->children.size(), event->duration());
 
     event->report_parent();
 

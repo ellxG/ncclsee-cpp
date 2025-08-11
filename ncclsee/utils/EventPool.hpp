@@ -16,18 +16,18 @@ template <typename T> class EventPool : public std::unordered_map<size_t, T> {
         this->reserve(size);
     }
 
-    template <typename... Args>
-    auto emplace(Args &&...args) {
+    template <typename... Args> auto emplace(Args &&...args) {
         std::lock_guard<std::mutex> lock(mtx);
         size_t key = idx++;
         if (this->size() >= max_size) {
             // If the pool is full, remove the oldest element
             this->erase(key - max_size);
         }
-        // Return the idx, and the normal return value
-        return std::tuple_cat(std::make_tuple(key),
-                              std::unordered_map<size_t, T>::emplace(
-                                  key, std::forward<Args>(args)...));
+        auto result = std::unordered_map<size_t, T>::emplace(
+            std::piecewise_construct,
+            std::forward_as_tuple(key),
+            std::forward_as_tuple(args...));
+        return std::make_tuple(key, result.first, result.second);
     }
 
     auto insert(const T &value) { return emplace(value); }

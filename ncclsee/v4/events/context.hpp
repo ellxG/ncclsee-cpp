@@ -41,34 +41,34 @@ struct Context {
     EventPool<Net> net_plugin;       // Pool for network plugin events
     EventPool<KernelCh> kernel_ch;   // Pool for kernel channel events
 
+    std::atomic<id_t> next_op_id{0}; // Next operation ID to assign
+
+    auto next_operation_id() {
+        return next_op_id.fetch_add(1, std::memory_order_relaxed);
+    }
+
     Context()
         : groups(NCCLSEE_POOL_SIZE), coll(NCCLSEE_POOL_SIZE),
           p2p(NCCLSEE_POOL_SIZE), proxy_op(NCCLSEE_POOL_SIZE),
           proxy_step(NCCLSEE_POOL_SIZE), proxy_ctrl(NCCLSEE_POOL_SIZE),
           net_plugin(NCCLSEE_POOL_SIZE), kernel_ch(NCCLSEE_POOL_SIZE) {}
 
-    static auto &add_event_to_pool(auto &container, void *context,
+    static auto &add_event_to_pool(auto &container, void *context_ptr,
                                    void **eHandle,
                                    ncclProfilerEventDescr_v4_t *eDescr) {
-        const auto &[idx, it, success] = container.emplace(*eDescr);
+        auto context = static_cast<Context *>(context_ptr);
+
+        const auto &[idx, it, success] = container.emplace(*eDescr, context);
         if (!success) {
             logger::error("Event start failed to emplace event of type {}",
                           eDescr->type);
         }
         auto &event = it->second;
 
-        event.idx = idx;
-        event.ctx = static_cast<Context *>(context);
-        event.parentObj = eDescr->parentObj;
-
-        if (event.parentObj) {
-            auto *parent = static_cast<EventBase *>(event.parentObj);
-            parent->children.insert(&event);
-        }
-
-        event.start = time_point_t::clock::now();
-
         *eHandle = &event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event.rank, event.operation_id, event.type);
 
         return it->second;
     }

@@ -2,10 +2,14 @@
 
 #include <numeric>
 #include <set>
+#include <string_view>
 
+#include <nccl/profiler.h>
 #include <nccl/profiler_v4.h>
 
+#include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/types.hpp"
+#include "ncclsee/utils/utils.hpp"
 
 // Event hierarchy in v4:
 // Group event
@@ -52,8 +56,8 @@ inline std::string_view type_to_str(int type) {
     }
 }
 
-struct EventBase : public ncclProfilerEventDescr_v4_t {
-    size_t idx; // Index of the event in the pool
+struct EventBase : ncclProfilerEventDescr_v4_t {
+    id_t operation_id; // Index of the event in the pool
 
     Context *ctx; // Pointer to the context
 
@@ -62,10 +66,9 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
 
     std::set<EventBase *> children; // Child events
 
-    explicit EventBase(ncclProfilerEventDescr_v4_t &descr)
-        : ncclProfilerEventDescr_v4_t(descr), idx(0), ctx(nullptr) {
-        start = time_point_t::clock::now();
-    }
+    EventBase() = delete;
+
+    explicit EventBase(ncclProfilerEventDescr_v4_t &descr, Context *ctx);
 
     virtual ~EventBase() = default;
 
@@ -84,10 +87,11 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
                             });
 
         auto tabs = std::string(level * 2, ' ');
-        logger::trace("{}{} (rank: {}, idx: {}, children: {}). Duration: {} s. "
-                      "Children accumulated time: {} s",
-                      tabs, type_to_str(type), rank, idx, children.size(),
-                      duration(), children_accumulated_time);
+        logger::trace(
+            "{}{} (rank: {}, op. id: {}, children: {}). Duration: {} s. "
+            "Children accumulated time: {} s",
+            tabs, type_to_str(type), rank, operation_id, children.size(),
+            duration(), children_accumulated_time);
     };
 
     void report_parent() const {
@@ -97,7 +101,7 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
         report_children();
     }
 
-    void report_children(int level = 0) const {
+    void report_children(const int level = 0) const {
         this->report(level);
         for (const auto *child : children) {
             child->report_children(level + 1);
@@ -105,30 +109,51 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
     }
 };
 
-struct Collective : EventBase {
-    using EventBase::EventBase;
-};
-struct P2P : EventBase {
-    using EventBase::EventBase;
-};
-struct ProxyOp : EventBase {
-    using EventBase::EventBase;
-};
-struct ProxyStep : EventBase {
-    using EventBase::EventBase;
-};
-struct ProxyCtrl : EventBase {
-    using EventBase::EventBase;
-};
-struct Net : EventBase {
-    using EventBase::EventBase;
+struct Collective final : EventBase {
+    Collective() = delete;
+    Collective(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
 };
 
-struct KernelCh : EventBase {
-    using EventBase::EventBase;
+struct P2P final : EventBase {
+    P2P() = delete;
+    P2P(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
+};
+
+struct ProxyOp final : EventBase {
+    ProxyOp() = delete;
+    ProxyOp(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
+};
+
+struct ProxyStep final : EventBase {
+    ProxyStep() = delete;
+    ProxyStep(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
+};
+
+struct ProxyCtrl final : EventBase {
+    ProxyCtrl() = delete;
+    ProxyCtrl(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
+};
+
+struct Net final : EventBase {
+    Net() = delete;
+    Net(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
+};
+
+struct KernelCh final : EventBase {
+    KernelCh() = delete;
 
     uint64_t ptimer_start;
     uint64_t ptimer_stop;
+
+    KernelCh(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx), ptimer_start(descr.kernelCh.pTimer),
+          ptimer_stop(0) {}
 
     [[nodiscard]] double duration() const override {
         if (ptimer_stop == 0) {
@@ -138,8 +163,10 @@ struct KernelCh : EventBase {
     }
 };
 
-struct Group : EventBase {
-    using EventBase::EventBase;
+struct Group final : EventBase {
+    Group() = delete;
+    Group(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx) {}
 };
 
 } // namespace ncclsee::v4

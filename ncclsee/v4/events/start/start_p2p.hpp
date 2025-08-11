@@ -21,9 +21,9 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->p2p, ctx, eHandle, eDescr);
 
-    logger::debug("Event P2P started (rank: {}, idx: {}, func: {}, count: {}, "
+    logger::debug("Event P2P started (rank: {}, op. id: {}, func: {}, count: {}, "
                   "datatype: {})",
-                  event.rank, event.idx, event.p2p.func, event.p2p.count,
+                  event.rank, event.operation_id, event.p2p.func, event.p2p.count,
                   event.p2p.datatype);
 
     event.report_parent();

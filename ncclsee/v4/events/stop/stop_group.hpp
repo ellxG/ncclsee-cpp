@@ -15,9 +15,10 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     event->stop = time_point_t::clock::now();
 
-    logger::debug(
-        "Event group stopped (rank: {}, idx: {}, children: {}). Duration: {} seconds",
-        event->rank, event->idx, event->children.size(), event->duration());
+    logger::debug("Event group stopped (rank: {}, op. id: {}, children: {}). "
+                  "Duration: {} seconds",
+                  event->rank, event->operation_id, event->children.size(),
+                  event->duration());
 
     event->report_parent();
 

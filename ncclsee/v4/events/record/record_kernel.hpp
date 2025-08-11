@@ -17,8 +17,8 @@ event_record(void *eHandle, const ncclProfilerEventState_v4_t eState,
 
     switch (eState) {
     case ncclProfilerKernelChStop: {
-        logger::debug("KernelCh: Stopping channel for event idx: {}",
-                      event->idx);
+        logger::debug("KernelCh: Stopping channel for op. id: {}",
+                      event->operation_id);
         auto *kernel_event = dynamic_cast<KernelCh *>(event);
         kernel_event->ptimer_stop = eStateArgs->kernelCh.pTimer;
         break;
@@ -29,9 +29,9 @@ event_record(void *eHandle, const ncclProfilerEventState_v4_t eState,
         break;
     }
 
-    logger::debug("Event kernelCh recorded (rank: {}, idx: {}, channel ID: "
+    logger::debug("Event kernelCh recorded (rank: {}, op. id: {}, channel ID: "
                   "{}). Duration: {} seconds",
-                  event->rank, event->idx, event->kernelCh.channelId,
+                  event->rank, event->operation_id, event->kernelCh.channelId,
                   event->duration());
 
     return ncclSuccess;

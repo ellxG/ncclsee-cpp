@@ -22,10 +22,10 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->coll, ctx, eHandle, eDescr);
 
-    logger::debug("Event collective started (rank: {}, idx: {}, func: {}, "
+    logger::debug("Event collective started (rank: {}, op. id: {}, func: {}, "
                   "count: {}, datatype: {})",
-                  event.rank, event.idx, event.coll.func, event.coll.count,
-                  event.coll.datatype);
+                  event.rank, event.operation_id, event.coll.func,
+                  event.coll.count, event.coll.datatype);
 
     event.report_parent();
 

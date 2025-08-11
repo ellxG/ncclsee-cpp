@@ -23,8 +23,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
 
     event.ptimer_start = eDescr->kernelCh.pTimer;
 
-    logger::debug("Event kernel started (rank: {}, idx: {}, channel ID: {}).",
-                  event.rank, event.idx, event.kernelCh.channelId);
+    logger::debug("Event kernel started (rank: {}, op. id: {}, channel ID: {}).",
+                  event.rank, event.operation_id, event.kernelCh.channelId);
 
     event.report_parent();
 

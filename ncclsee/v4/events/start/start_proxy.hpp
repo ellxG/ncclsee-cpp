@@ -22,8 +22,8 @@ inline ncclResult_t event_start_proxyOp(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->proxy_op, ctx, eHandle, eDescr);
 
-    logger::debug("Event proxyOp started (rank: {}, idx: {}, pid: {})",
-                  event.rank, event.idx, event.proxyOp.pid);
+    logger::debug("Event proxyOp started (rank: {}, op. id: {}, pid: {})",
+                  event.rank, event.operation_id, event.proxyOp.pid);
 
     event.report_parent();
 
@@ -43,8 +43,8 @@ inline ncclResult_t event_start_proxyStep(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->proxy_step, ctx, eHandle, eDescr);
 
-    logger::debug("Event proxyStep started (rank: {}, idx: {}, step: {})",
-                  event.rank, event.idx, event.proxyStep.step);
+    logger::debug("Event proxyStep started (rank: {}, op. id: {}, step: {})",
+                  event.rank, event.operation_id, event.proxyStep.step);
 
     event.report_parent();
 
@@ -64,8 +64,8 @@ inline ncclResult_t event_start_proxyCtrl(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->proxy_ctrl, ctx, eHandle, eDescr);
 
-    logger::debug("Event proxyCtrl started (rank: {}, idx: {}).", event.rank,
-                  event.idx);
+    logger::debug("Event proxyCtrl started (rank: {}, op. id: {}).", event.rank,
+                  event.operation_id);
 
     event.report_parent();
 

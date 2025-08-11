@@ -18,10 +18,10 @@ inline ncclResult_t event_stop_proxyOp(void *eHandle) {
     event->stop = time_point_t::clock::now(); // Set the stop time
 
     logger::debug(
-        "Event proxyOp stopped (rank: {}, idx: {}, pid: {}, children: {}). "
+        "Event proxyOp stopped (rank: {}, op. id: {}, pid: {}, children: {}). "
         "Duration: {} seconds",
-        event->rank, event->idx, event->proxyOp.pid, event->children.size(),
-        event->duration());
+        event->rank, event->operation_id, event->proxyOp.pid,
+        event->children.size(), event->duration());
 
     event->report_parent();
 
@@ -35,11 +35,11 @@ inline ncclResult_t event_stop_proxyStep(void *eHandle) {
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
-    logger::debug(
-        "Event proxyStep stopped (rank: {}, idx: {}, step: {}, children: {}). "
-        "Duration: {} seconds",
-        event->rank, event->idx, event->proxyStep.step, event->children.size(),
-        event->duration());
+    logger::debug("Event proxyStep stopped (rank: {}, op. id: {}, step: {}, "
+                  "children: {}). "
+                  "Duration: {} seconds",
+                  event->rank, event->operation_id, event->proxyStep.step,
+                  event->children.size(), event->duration());
 
     event->report_parent();
 
@@ -54,8 +54,8 @@ inline ncclResult_t event_stop_proxyCtrl(void *eHandle) {
     event->stop = time_point_t::clock::now(); // Set the stop time
 
     logger::debug(
-        "Event proxyCtrl stopped (rank: {}, idx: {}). Duration: {} seconds",
-        event->rank, event->idx, event->duration());
+        "Event proxyCtrl stopped (rank: {}, op. id: {}). Duration: {} seconds",
+        event->rank, event->operation_id, event->duration());
 
     return ncclSuccess;
 }

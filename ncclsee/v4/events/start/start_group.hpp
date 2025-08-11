@@ -21,8 +21,8 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     const auto &event =
         Context::add_event_to_pool(ctx->groups, ctx, eHandle, eDescr);
 
-    logger::debug("Event group started (rank: {}, idx: {}).", event.rank,
-                  event.idx);
+    logger::debug("Event group started (rank: {}, op. id: {}).", event.rank,
+                  event.operation_id);
 
     event.report_parent();
 
