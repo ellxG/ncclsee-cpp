@@ -5,7 +5,6 @@
 #include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
 
 namespace ncclsee::v4::proxy {
@@ -14,7 +13,7 @@ namespace details {
 inline ncclResult_t event_stop_proxyOp(void *eHandle) {
     logger::debug("Event stop for proxyOp operation");
 
-    auto *event = reinterpret_cast<ProxyOp *>(eHandle);
+    auto *event = static_cast<ProxyOp *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
@@ -32,7 +31,7 @@ inline ncclResult_t event_stop_proxyOp(void *eHandle) {
 inline ncclResult_t event_stop_proxyStep(void *eHandle) {
     logger::debug("Event stop for proxyStep operation");
 
-    auto *event = reinterpret_cast<ProxyStep *>(eHandle);
+    auto *event = static_cast<ProxyStep *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 
@@ -50,7 +49,7 @@ inline ncclResult_t event_stop_proxyStep(void *eHandle) {
 inline ncclResult_t event_stop_proxyCtrl(void *eHandle) {
     logger::debug("Event stop for proxyCtrl operation");
 
-    auto *event = reinterpret_cast<ProxyCtrl *>(eHandle);
+    auto *event = static_cast<ProxyCtrl *>(eHandle);
 
     event->stop = time_point_t::clock::now(); // Set the stop time
 

@@ -5,14 +5,13 @@
 #include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
 
 namespace ncclsee::v4::kernel {
 inline ncclResult_t event_stop(void *eHandle) {
     logger::debug("Event stop for kernel");
 
-    auto *event = reinterpret_cast<KernelCh *>(eHandle);
+    auto *event = static_cast<KernelCh *>(eHandle);
 
     event->stop = time_point_t::clock::now();
 

@@ -62,26 +62,28 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
 
     std::set<EventBase *> children; // Child events
 
-    EventBase(ncclProfilerEventDescr_v4_t &descr) {
-        static_cast<ncclProfilerEventDescr_v4_t &>(*this) = descr;
+    explicit EventBase(ncclProfilerEventDescr_v4_t &descr)
+        : ncclProfilerEventDescr_v4_t(descr), idx(0), ctx(nullptr) {
         start = time_point_t::clock::now();
     }
 
-    virtual double duration() const {
+    virtual ~EventBase() = default;
+
+    [[nodiscard]] virtual double duration() const {
         if (stop == time_point_t()) {
             return 0.0; // Event has not stopped yet
         }
         return std::chrono::duration<double>(stop - start).count();
     }
 
-    inline void report(int level = 0) const {
+    void report(const int level = 0) const {
         const auto children_accumulated_time =
             std::accumulate(children.begin(), children.end(), 0.0,
-                            [](double sum, const EventBase *child) {
+                            [](const double sum, const EventBase *child) {
                                 return sum + child->duration();
                             });
 
-        std::string tabs = std::string(level * 2, ' ');
+        auto tabs = std::string(level * 2, ' ');
         logger::trace("{}{} (rank: {}, idx: {}, children: {}). Duration: {} s. "
                       "Children accumulated time: {} s",
                       tabs, type_to_str(type), rank, idx, children.size(),
@@ -103,32 +105,32 @@ struct EventBase : public ncclProfilerEventDescr_v4_t {
     }
 };
 
-struct Collective : public EventBase {
+struct Collective : EventBase {
     using EventBase::EventBase;
 };
-struct P2P : public EventBase {
+struct P2P : EventBase {
     using EventBase::EventBase;
 };
-struct ProxyOp : public EventBase {
+struct ProxyOp : EventBase {
     using EventBase::EventBase;
 };
-struct ProxyStep : public EventBase {
+struct ProxyStep : EventBase {
     using EventBase::EventBase;
 };
-struct ProxyCtrl : public EventBase {
+struct ProxyCtrl : EventBase {
     using EventBase::EventBase;
 };
-struct Net : public EventBase {
+struct Net : EventBase {
     using EventBase::EventBase;
 };
 
-struct KernelCh : public EventBase {
+struct KernelCh : EventBase {
     using EventBase::EventBase;
 
     uint64_t ptimer_start;
     uint64_t ptimer_stop;
 
-    double duration() const override {
+    [[nodiscard]] double duration() const override {
         if (ptimer_stop == 0) {
             return 0.0; // Event has not stopped yet
         }
@@ -136,7 +138,7 @@ struct KernelCh : public EventBase {
     }
 };
 
-struct Group : public EventBase {
+struct Group : EventBase {
     using EventBase::EventBase;
 };
 

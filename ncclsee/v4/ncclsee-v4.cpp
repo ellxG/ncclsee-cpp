@@ -23,7 +23,7 @@ ncclProfiler_v4_t ncclProfiler_v4 = {.name = ncclsee::v4::plugin_name,
                                      .finalize = ncclsee::v4::finalize};
 
 namespace ncclsee::v4 {
-static const int defaultEActivationMask =
+static constexpr auto defaultEActivationMask =
     ncclProfileColl | ncclProfileP2p | ncclProfileProxyOp |
     ncclProfileProxyStep | ncclProfileKernelCh;
 
@@ -71,7 +71,7 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
 }
 
 ncclResult_t finalize(void *context) {
-    auto end_time = time_point_t::clock::now();
+    const auto end_time = time_point_t::clock::now();
 
     const auto duration =
         std::chrono::duration<double>(end_time - start_time).count();
@@ -82,7 +82,6 @@ ncclResult_t finalize(void *context) {
 
     if (context) {
         delete static_cast<ncclsee::v4::Context *>(context);
-        context = nullptr;
     } else {
         logger::error("Finalize called with null context");
         return ncclInvalidUsage;
@@ -146,7 +145,8 @@ ncclResult_t event_stop(void *eHandle) {
     }
 }
 
-ncclResult_t event_record(void *eHandle, ncclProfilerEventState_v4_t eState,
+ncclResult_t event_record(void *eHandle,
+                          const ncclProfilerEventState_v4_t eState,
                           ncclProfilerEventStateArgs_v4_t *eStateArgs) {
     auto *event = static_cast<EventBase *>(eHandle);
 

@@ -4,7 +4,6 @@
 #include <unordered_map>
 
 template <typename T> class EventPool : public std::unordered_map<size_t, T> {
-  private:
     using iterator = typename std::unordered_map<size_t, T>::iterator;
 
     std::size_t max_size;

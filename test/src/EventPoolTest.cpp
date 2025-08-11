@@ -2,8 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include <cassert>
-#include <iostream>
 #include <string>
 #include <thread>
 

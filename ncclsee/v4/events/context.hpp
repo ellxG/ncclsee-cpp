@@ -1,8 +1,5 @@
 #pragma once
 
-#include <atomic>
-#include <deque>
-
 #include <nccl/profiler.h>
 
 #include "ncclsee/v4/events/event.hpp"
@@ -13,17 +10,17 @@ namespace ncclsee::v4 {
 
 static constexpr size_t DEFAULT_POOL_SIZE = 65536;
 
-static const char *NCCLSEE_POOL_SIZE_ENV = "NCCLSEE_POOL_SIZE";
+static auto NCCLSEE_POOL_SIZE_ENV = "NCCLSEE_POOL_SIZE";
 
 static const size_t NCCLSEE_POOL_SIZE = []() {
     size_t pool_size = DEFAULT_POOL_SIZE;
 
     const char *env_size = std::getenv(NCCLSEE_POOL_SIZE_ENV);
 
-    if (env_size) {
+    if (env_size != nullptr) {
         try {
             pool_size = std::stoul(env_size);
-        } catch (const std::exception &e) {
+        } catch ([[maybe_unused]] const std::exception &e) {
             logger::warn("Invalid value for {}: {}. Using default size {}.",
                          NCCLSEE_POOL_SIZE_ENV, env_size, DEFAULT_POOL_SIZE);
         }

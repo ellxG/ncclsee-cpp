@@ -3,17 +3,15 @@
 #include <nccl/profiler.h>
 
 #include "ncclsee/utils/logger.hpp"
-#include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
 
 namespace ncclsee::v4::proxy {
 namespace details {
 inline ncclResult_t
-event_record_proxyOp(void *eHandle, ncclProfilerEventState_v4_t eState,
-                     ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    logger::debug("Event record for proxyOp with state {}", int(eState));
+event_record_proxyOp(void *eHandle, const ncclProfilerEventState_v4_t eState,
+                     const ncclProfilerEventStateArgs_v4_t *eStateArgs) {
+    logger::debug("Event record for proxyOp with state {}", static_cast<int>(eState));
 
     auto *event = static_cast<EventBase *>(eHandle);
 
@@ -24,7 +22,7 @@ event_record_proxyOp(void *eHandle, ncclProfilerEventState_v4_t eState,
         break;
     default:
         logger::warn("Event record called with unknown proxyOp state: {}",
-                     int(eState));
+                     static_cast<int>(eState));
         break;
     }
 
@@ -32,9 +30,9 @@ event_record_proxyOp(void *eHandle, ncclProfilerEventState_v4_t eState,
 }
 
 inline ncclResult_t
-event_record_proxyStep(void *eHandle, ncclProfilerEventState_v4_t eState,
+event_record_proxyStep(void *eHandle, const ncclProfilerEventState_v4_t eState,
                        ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    logger::debug("Event record for proxyStep with state {}", int(eState));
+    logger::debug("Event record for proxyStep with state {}", static_cast<int>(eState));
 
     auto *event = static_cast<EventBase *>(eHandle);
 
@@ -71,7 +69,7 @@ event_record_proxyStep(void *eHandle, ncclProfilerEventState_v4_t eState,
         break;
     default:
         logger::warn("Event record called with unknown proxyStep state: {}",
-                     int(eState));
+                     static_cast<int>(eState));
         break;
     }
 
@@ -82,9 +80,9 @@ event_record_proxyStep(void *eHandle, ncclProfilerEventState_v4_t eState,
 }
 
 inline ncclResult_t
-event_record_proxyCtrl(void *eHandle, ncclProfilerEventState_v4_t eState,
+event_record_proxyCtrl(void *eHandle, const ncclProfilerEventState_v4_t eState,
                        ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    logger::debug("Event record for proxyCtrl with state {}", int(eState));
+    logger::debug("Event record for proxyCtrl with state {}", static_cast<int>(eState));
 
     auto *event = static_cast<EventBase *>(eHandle);
 
@@ -117,7 +115,7 @@ event_record_proxyCtrl(void *eHandle, ncclProfilerEventState_v4_t eState,
         break;
     default:
         logger::warn("Event record called with unknown proxyCtrl state: {}",
-                     int(eState));
+                     static_cast<int>(eState));
         break;
     }
 
@@ -131,9 +129,9 @@ event_record_proxyCtrl(void *eHandle, ncclProfilerEventState_v4_t eState,
 } // namespace details
 
 inline ncclResult_t event_record(void *eHandle,
-                                 ncclProfilerEventState_v4_t eState,
+                                 const ncclProfilerEventState_v4_t eState,
                                  ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    logger::debug("Event record for proxy with state {}", int(eState));
+    logger::debug("Event record for proxy with state {}", static_cast<int>(eState));
 
     auto *event = static_cast<EventBase *>(eHandle);
 

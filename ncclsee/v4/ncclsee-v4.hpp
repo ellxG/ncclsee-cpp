@@ -4,7 +4,7 @@
 #include <nccl/profiler.h>
 
 namespace ncclsee::v4 {
-static const char *plugin_name = "NCCLSEE-Profiler-v4";
+static auto plugin_name = "NCCLSEE-Profiler-v4";
 
 ncclResult_t init(void **context, int *eActivationMask, const char *commName,
                   uint64_t commHash, int nNodes, int nranks, int rank,

@@ -3,16 +3,15 @@
 #include <nccl/profiler.h>
 
 #include "ncclsee/utils/logger.hpp"
-#include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
 
 namespace ncclsee::v4::kernel {
-inline ncclResult_t event_record(void *eHandle,
-                                 ncclProfilerEventState_v4_t eState,
-                                 ncclProfilerEventStateArgs_v4_t *eStateArgs) {
-    logger::debug("Event record for kernel with state {}", int(eState));
+inline ncclResult_t
+event_record(void *eHandle, const ncclProfilerEventState_v4_t eState,
+             const ncclProfilerEventStateArgs_v4_t *eStateArgs) {
+    logger::debug("Event record for kernel with state {}",
+                  static_cast<int>(eState));
 
     auto *event = static_cast<EventBase *>(eHandle);
 
@@ -20,13 +19,13 @@ inline ncclResult_t event_record(void *eHandle,
     case ncclProfilerKernelChStop: {
         logger::debug("KernelCh: Stopping channel for event idx: {}",
                       event->idx);
-        auto *kernel_event = static_cast<KernelCh *>(event);
+        auto *kernel_event = dynamic_cast<KernelCh *>(event);
         kernel_event->ptimer_stop = eStateArgs->kernelCh.pTimer;
         break;
     }
     default:
         logger::warn("Event record called with unknown kernel state: {}",
-                     int(eState));
+                     static_cast<int>(eState));
         break;
     }
 
