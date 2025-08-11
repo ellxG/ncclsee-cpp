@@ -24,8 +24,7 @@ template <typename T> class EventPool : public std::unordered_map<size_t, T> {
             this->erase(key - max_size);
         }
         auto result = std::unordered_map<size_t, T>::emplace(
-            std::piecewise_construct,
-            std::forward_as_tuple(key),
+            std::piecewise_construct, std::forward_as_tuple(key),
             std::forward_as_tuple(args...));
         return std::make_tuple(key, result.first, result.second);
     }

@@ -15,10 +15,11 @@ inline ncclResult_t event_stop(void *eHandle) {
 
     event->stop = time_point_t::clock::now();
 
-    logger::debug("Event kernel stopped (rank: {}, op. id: {}, channel ID: {}). "
-                  "Duration: {} seconds",
-                  event->rank, event->operation_id, event->kernelCh.channelId,
-                  event->duration());
+    logger::debug(
+        "Event kernel stopped (rank: {}, op. id: {}, channel ID: {}). "
+        "Duration: {} seconds",
+        event->rank, event->operation_id, event->kernelCh.channelId,
+        event->duration());
 
     event->report_parent();
 
