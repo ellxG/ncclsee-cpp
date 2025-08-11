@@ -57,7 +57,9 @@ inline std::string_view type_to_str(int type) {
 }
 
 struct EventBase : ncclProfilerEventDescr_v4_t {
-    id_t operation_id; // Index of the event in the pool
+    id_t operation_id; // Operation ID
+
+    size_t pool_idx; // Index in the event pool
 
     Context *ctx; // Pointer to the context
 

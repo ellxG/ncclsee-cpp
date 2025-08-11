@@ -6,6 +6,8 @@
 
 #include "ncclsee/utils/EventPool.hpp"
 
+#include "ncclsee/v4/output/tracer.hpp"
+
 namespace ncclsee::v4 {
 
 static constexpr size_t DEFAULT_POOL_SIZE = 65536;
@@ -48,10 +50,20 @@ struct Context {
     }
 
     Context()
-        : groups(NCCLSEE_POOL_SIZE), coll(NCCLSEE_POOL_SIZE),
-          p2p(NCCLSEE_POOL_SIZE), proxy_op(NCCLSEE_POOL_SIZE),
-          proxy_step(NCCLSEE_POOL_SIZE), proxy_ctrl(NCCLSEE_POOL_SIZE),
-          net_plugin(NCCLSEE_POOL_SIZE), kernel_ch(NCCLSEE_POOL_SIZE) {}
+        : groups(NCCLSEE_POOL_SIZE),     //
+          coll(NCCLSEE_POOL_SIZE),       //
+          p2p(NCCLSEE_POOL_SIZE),        //
+          proxy_op(NCCLSEE_POOL_SIZE),   //
+          proxy_step(NCCLSEE_POOL_SIZE), //
+          proxy_ctrl(NCCLSEE_POOL_SIZE), //
+          net_plugin(NCCLSEE_POOL_SIZE), //
+          kernel_ch(NCCLSEE_POOL_SIZE) {}
+
+    ~Context() {
+        for (const auto &[id, group] : groups) {
+            tracer::write_event(&group);
+        }
+    }
 
     static auto &add_event_to_pool(auto &container, void *context_ptr,
                                    void **eHandle,
@@ -64,6 +76,7 @@ struct Context {
                           eDescr->type);
         }
         auto &event = it->second;
+        event.pool_idx = idx;
 
         *eHandle = &event;
 

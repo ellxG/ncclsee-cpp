@@ -1,13 +1,40 @@
 #pragma once
 
+#include <unistd.h>
+
+#include <cstring>
 #include <ctime>
 
 #include <chrono>
 #include <string>
 
+#include <cuda_runtime.h>
+
 #include "ncclsee/utils/types.hpp"
 
 namespace ncclsee::v4::utils {
+
+inline auto hostname() {
+    char hostname[1024];
+    if (gethostname(hostname, sizeof(hostname)) != 0) {
+        std::strncpy(hostname, "unknown", sizeof(hostname) - 1);
+        hostname[sizeof(hostname) - 1] = '\0';
+    }
+    return std::string(hostname);
+}
+
+inline auto device_id() {
+    int cuda_device_id = 0;
+    if (cudaGetDevice(&cuda_device_id) != cudaSuccess) {
+        return -1; // Return -1 if device ID cannot be retrieved
+    }
+    return cuda_device_id >= 0 ? cuda_device_id : -1;
+}
+
+inline auto device_id_str() {
+    const auto id = device_id();
+    return id >= 0 ? std::to_string(id) : "unknown";
+}
 
 inline auto time_point_to_fmt(const ncclsee::v4::time_point_t &time_point,
                               const char *format = "%Y-%m-%d %H:%M:%S")
