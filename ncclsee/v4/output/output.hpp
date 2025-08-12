@@ -14,7 +14,7 @@ static const auto DEFAULT_OUTPUT_FILE =
 static const auto DEFAULT_OUTPUT_PATH = "./ncclsee_" + DATE_STR;
 
 static constexpr auto NCCLSEE_OUTPUT_FILE_ENV = "NCCLSEE_OUTPUT_FILE";
-static constexpr auto NCCLSEE_OUTPUT_PATH_ENV = "NCCLSEE_OUTPUT_PATH";
+static constexpr auto NCCLSEE_OUTPUT_PATH_ENV = "NCCLSEE_OUTPUT_DIR";
 
 } // namespace details
 
