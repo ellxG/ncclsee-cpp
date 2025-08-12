@@ -9,7 +9,7 @@ add_library(ncclsee SHARED
     ncclsee/ncclsee.cpp
     ncclsee/v4/ncclsee-v4.cpp
     ncclsee/v4/events/event.cpp
-    ncclsee/v4/output/tracer.cpp
+    ncclsee/v4/output/tracer/tracer.cpp
 )
 
 target_include_directories(ncclsee

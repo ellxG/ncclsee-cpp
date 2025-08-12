@@ -6,7 +6,7 @@
 
 #include "ncclsee/utils/EventPool.hpp"
 
-#include "ncclsee/v4/output/tracer.hpp"
+#include "../output/tracer/tracer.hpp"
 
 namespace ncclsee::v4 {
 

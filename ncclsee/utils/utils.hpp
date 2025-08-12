@@ -13,6 +13,7 @@
 #include "ncclsee/utils/types.hpp"
 
 namespace ncclsee::v4::utils {
+static const auto START_TIME = time_point_t::clock::now();
 
 inline auto hostname() {
     char hostname[1024];
@@ -44,6 +45,20 @@ inline auto time_point_to_fmt(const ncclsee::v4::time_point_t &time_point,
     char time_buffer[64]; // Buffer for formatted time string
     std::strftime(time_buffer, sizeof(time_buffer), format, tm);
     return {time_buffer};
+}
+
+inline auto ns_since_start(const ncclsee::v4::time_point_t &time_point)
+    -> uint64_t {
+    static constexpr auto S_to_NS = 1e9;
+    const auto duration = time_point - START_TIME;
+    return std::chrono::duration<double>(duration).count() * S_to_NS;
+}
+
+inline auto us_since_start(const ncclsee::v4::time_point_t &time_point)
+    -> uint64_t {
+    static constexpr auto S_to_US = 1e6; // 1 second = 1,000,000 microseconds
+    const auto duration = time_point - START_TIME;
+    return std::chrono::duration<double>(duration).count() * S_to_US;
 }
 
 inline auto ptimers_to_secs(const uint64_t &begin, const uint64_t &end)
