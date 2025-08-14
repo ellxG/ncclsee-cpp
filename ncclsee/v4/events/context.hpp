@@ -1,12 +1,15 @@
 #pragma once
 
+#include <ranges>
+
 #include <nccl/profiler.h>
 
 #include "ncclsee/v4/events/event.hpp"
 
 #include "ncclsee/utils/EventPool.hpp"
 
-#include "../output/tracer/tracer.hpp"
+#include "ncclsee/v4/output/profiler/profiler.hpp"
+#include "ncclsee/v4/output/tracer/tracer.hpp"
 
 namespace ncclsee::v4 {
 
@@ -60,8 +63,13 @@ struct Context {
           kernel_ch(NCCLSEE_POOL_SIZE) {}
 
     ~Context() {
-        for (const auto &[id, group] : groups) {
+        for (const auto &group : groups | std::views::values) {
             tracer::write_event(&group);
+        }
+        profiler::ProfilerTable table;
+        for (const auto &group : groups | std::views::values) {
+            const auto *event_ptr = static_cast<const EventBase *>(&group);
+            table.add_entry(event_ptr);
         }
     }
 
