@@ -74,11 +74,30 @@ struct EventBase : ncclProfilerEventDescr_v4_t {
 
     virtual ~EventBase() = default;
 
-    [[nodiscard]] virtual double duration() const {
+    [[nodiscard]] virtual auto effective_start() const -> time_point_t {
+        return start;
+    }
+
+    [[nodiscard]] virtual auto effective_stop() const -> time_point_t {
+        auto impl_stop = this->stop;
+        for (const auto *child : children) {
+            impl_stop = std::max(impl_stop, child->effective_stop());
+        }
+        return impl_stop;
+    }
+
+    [[nodiscard]] double duration() const {
         if (stop == time_point_t()) {
             return 0.0; // Event has not stopped yet
         }
         return std::chrono::duration<double>(stop - start).count();
+    }
+
+    [[nodiscard]] virtual double runtime() const {
+        const auto rt_start = effective_start();
+        const auto rt_stop = effective_stop();
+
+        return std::chrono::duration<double>(rt_stop - rt_start).count();
     }
 
     void report(const int level = 0) const {
@@ -158,7 +177,11 @@ struct KernelCh final : EventBase {
         : EventBase(descr, ctx), ptimer_start(descr.kernelCh.pTimer),
           ptimer_stop(0) {}
 
-    [[nodiscard]] double duration() const override {
+    [[nodiscard]] auto effective_start() const -> time_point_t override {
+        return stop - std::chrono::nanoseconds(ptimer_stop - ptimer_start);
+    }
+
+    [[nodiscard]] double runtime() const override {
         if (std::cmp_equal(ptimer_stop, 0)) {
             return 0.0; // Event has not stopped yet
         }

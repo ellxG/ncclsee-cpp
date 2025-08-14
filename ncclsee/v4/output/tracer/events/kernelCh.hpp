@@ -13,7 +13,6 @@ inline void write(const KernelCh *event, FILE *file) {
         {"channelId", event->kernelCh.channelId},
         {"pTimerStart", event->ptimer_start},
         {"pTimerEnd", event->ptimer_stop},
-        {"duration_us", event->duration() * 1e6} // Convert to microseconds
     };
 
     common::write("KernelCh", "KERNEL_CH", event, file, args);
