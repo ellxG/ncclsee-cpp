@@ -7,7 +7,7 @@
 #include "ncclsee/v4/output/tracer/events/common.hpp"
 #include "ncclsee/v4/output/tracer/tracer.hpp"
 
-namespace ncclsee::v4::tracer::collective {
+namespace ncclsee::v4::tracer {
 
 inline void write(const Collective *c, FILE *file) {
     nlohmann::json args = {
@@ -26,7 +26,7 @@ inline void write(const Collective *c, FILE *file) {
     common::write(c->coll.func, "COLL", c, file, args);
 
     for (const auto *child : c->children) {
-        write_event(child, file);
+        tracer::write_event(child, file);
     }
 }
 
