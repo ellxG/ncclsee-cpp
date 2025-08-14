@@ -12,7 +12,7 @@
 
 #include "ncclsee/utils/types.hpp"
 
-namespace ncclsee::v4::utils {
+namespace ncclsee::utils {
 static const auto START_TIME = time_point_t::clock::now();
 
 inline auto hostname() {
@@ -37,28 +37,26 @@ inline auto device_id_str() {
     return id >= 0 ? std::to_string(id) : "unknown";
 }
 
-inline auto time_point_to_fmt(const ncclsee::v4::time_point_t &time_point,
+inline auto time_point_to_fmt(const time_point_t &time_point,
                               const char *format = "%Y-%m-%d %H:%M:%S")
     -> std::string {
-    const auto point_time_t = ncclsee::v4::clock_t::to_time_t(time_point);
+    const auto point_time_t = clock_t::to_time_t(time_point);
     const std::tm *tm = std::localtime(&point_time_t);
     char time_buffer[64]; // Buffer for formatted time string
     std::strftime(time_buffer, sizeof(time_buffer), format, tm);
     return {time_buffer};
 }
 
-inline auto ns_since_start(const ncclsee::v4::time_point_t &time_point)
-    -> uint64_t {
-    static constexpr auto S_to_NS = 1e9;
+inline auto ns_since_start(const time_point_t &time_point) -> uint64_t {
     const auto duration = time_point - START_TIME;
-    return std::chrono::duration<double>(duration).count() * S_to_NS;
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(duration)
+        .count();
 }
 
-inline auto us_since_start(const ncclsee::v4::time_point_t &time_point)
-    -> uint64_t {
-    static constexpr auto S_to_US = 1e6; // 1 second = 1,000,000 microseconds
+inline auto us_since_start(const time_point_t &time_point) -> uint64_t {
     const auto duration = time_point - START_TIME;
-    return std::chrono::duration<double>(duration).count() * S_to_US;
+    return std::chrono::duration_cast<std::chrono::microseconds>(duration)
+        .count();
 }
 
 inline auto ptimers_to_secs(const uint64_t &begin, const uint64_t &end)
@@ -67,4 +65,4 @@ inline auto ptimers_to_secs(const uint64_t &begin, const uint64_t &end)
     return static_cast<double>(end - begin) / 1e9; // Convert to seconds
 }
 
-} // namespace ncclsee::v4::utils
+} // namespace ncclsee::utils

@@ -9,7 +9,16 @@ add_library(ncclsee SHARED
     ncclsee/ncclsee.cpp
     ncclsee/v4/ncclsee-v4.cpp
     ncclsee/v4/events/event.cpp
+    ncclsee/v4/output/output.cpp
     ncclsee/v4/output/tracer/tracer.cpp
+    ncclsee/v4/output/tracer/events/collective.cpp
+    ncclsee/v4/output/tracer/events/group.cpp
+    ncclsee/v4/output/tracer/events/kernelCh.cpp
+    ncclsee/v4/output/tracer/events/p2p.cpp
+    ncclsee/v4/output/tracer/events/proxyCtrl.cpp
+    ncclsee/v4/output/tracer/events/proxyOp.cpp
+    ncclsee/v4/output/tracer/events/proxyStep.cpp
+    ncclsee/utils/logger.cpp
 )
 
 target_include_directories(ncclsee

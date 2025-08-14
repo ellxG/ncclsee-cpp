@@ -1,22 +1,17 @@
-#pragma once
-
-#include <nlohmann/json.hpp>
-
-#include "ncclsee/v4/events/event.hpp"
-
-#include "ncclsee/v4/output/tracer/events/common.hpp"
 #include "ncclsee/v4/output/tracer/tracer.hpp"
 
-namespace ncclsee::v4::tracer::proxyStep {
+#include "ncclsee/v4/output/tracer/events/common.hpp"
 
-inline void write(const ProxyStep *event, FILE *file) {
-    nlohmann::json args = {{"step", event->proxyStep.step}};
+namespace ncclsee::v4::tracer {
+
+void Tracer::write(const ProxyStep *event, FILE *file) const {
+    const nlohmann::json args = {{"step", event->proxyStep.step}};
 
     common::write("ProxyStep", "PROXY_STEP", event, file, args);
 
     for (const auto *child : event->children) {
-        write_event(child, file);
+        write(child, file);
     }
 }
 
-} // namespace ncclsee::v4::tracer::proxyStep
+} // namespace ncclsee::v4::tracer

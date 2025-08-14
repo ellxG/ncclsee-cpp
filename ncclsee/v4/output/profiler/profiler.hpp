@@ -45,24 +45,24 @@ struct Value {
     double seconds;
 };
 
-class ProfilerTable {
-    std::unordered_map<const Key, Value, KeyHash> table;
+class Profiler {
+    std::filesystem::path file_;
+
+    std::unordered_map<const Key, Value, KeyHash> table_;
 
   public:
-    ~ProfilerTable() {
-        const auto file = get_file();
+    Profiler() = delete;
 
-        for (const auto &[key, value] : table) {
+    Profiler(std::filesystem::path file) : file_(std::move(file)) {}
+
+    ~Profiler() {
+        File file(file_);
+        for (const auto &[key, value] : table_) {
             fprintf(file.get(), "%s,%zu,%s,%zu,%.6f\n", key.operation.data(),
                     key.size, key.datatype.data(), value.n_operations,
                     value.seconds);
         }
-
-        const auto output_path = std::filesystem::path(NCCLSEE_OUTPUT_PATH) /
-                                 (NCCLSEE_OUTPUT_FILE + ".csv");
-
-        logger::info("Profiler data written to file: {}",
-                     std::filesystem::absolute(output_path).string());
+        logger::info("Profiling data written to {}", file_.string());
     }
 
     void add_entry(const EventBase *event) {
@@ -84,17 +84,15 @@ class ProfilerTable {
 
   private:
     void add_entry(const Key &key, const Value &value) {
-        if (const auto it = table.find(key); it != table.end()) {
+        if (const auto it = table_.find(key); it != table_.end()) {
             it->second.n_operations += value.n_operations;
             it->second.seconds += value.seconds;
         } else {
-            table[key] = value;
+            table_[key] = value;
         }
     }
 
     void add_entry(const Group *group) {
-        if (!group)
-            return;
         for (const auto &child : group->children) {
             add_entry(child);
         }
@@ -112,31 +110,6 @@ class ProfilerTable {
 
     static void write_header(FILE *f) {
         fprintf(f, "Operation,Size,Datatype,#Calls,Seconds\n");
-    }
-
-    static auto get_file() -> std::unique_ptr<FILE, decltype(&fclose)> {
-        namespace fs = std::filesystem;
-
-        // Ensure the output directory exists
-        const fs::path dir{NCCLSEE_OUTPUT_PATH};
-        if (!fs::exists(dir)) {
-            fs::create_directory(dir);
-        }
-        const auto full_path =
-            fs::absolute(dir) / (NCCLSEE_OUTPUT_FILE + ".csv");
-
-        std::unique_ptr<FILE, decltype(&fclose)> file(
-            fopen(full_path.c_str(), "w"), &fclose);
-
-        if (!file) {
-            throw std::runtime_error("Failed to open file: " +
-                                     full_path.string());
-        }
-
-        write_header(file.get());
-        logger::info("Output file created: {}", full_path.string());
-
-        return file;
     }
 };
 

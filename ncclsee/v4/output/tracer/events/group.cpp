@@ -1,18 +1,15 @@
-#pragma once
-
-#include "ncclsee/v4/events/event.hpp"
-
-#include "ncclsee/v4/output/tracer/events/common.hpp"
 #include "ncclsee/v4/output/tracer/tracer.hpp"
 
-namespace ncclsee::v4::tracer::group {
+#include "ncclsee/v4/output/tracer/events/common.hpp"
 
-inline void write(const Group *g, FILE *file) {
-    common::write("Group", "GROUP", g, file, {});
+namespace ncclsee::v4::tracer {
 
-    for (const auto *child : g->children) {
-        write_event(child, file);
+void Tracer::write(const Group *event, FILE *file) const {
+    common::write("Group", "GROUP", event, file, {});
+
+    for (const auto *child : event->children) {
+        write(child, file);
     }
 }
 
-} // namespace ncclsee::v4::tracer::group
+} // namespace ncclsee::v4::tracer

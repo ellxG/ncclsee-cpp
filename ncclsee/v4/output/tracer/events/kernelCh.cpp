@@ -1,15 +1,11 @@
-#pragma once
-
-#include <nlohmann/json.hpp>
-
-#include "ncclsee/v4/events/event.hpp"
+#include "ncclsee/v4/output/tracer/tracer.hpp"
 
 #include "ncclsee/v4/output/tracer/events/common.hpp"
 
-namespace ncclsee::v4::tracer::kernelCh {
+namespace ncclsee::v4::tracer {
 
-inline void write(const KernelCh *event, FILE *file) {
-    nlohmann::json args = {
+void Tracer::write(const KernelCh *event, FILE *file) const {
+    const nlohmann::json args = {
         {"channelId", event->kernelCh.channelId},
         {"pTimerStart", event->ptimer_start},
         {"pTimerEnd", event->ptimer_stop},
@@ -18,4 +14,4 @@ inline void write(const KernelCh *event, FILE *file) {
     common::write("KernelCh", "KERNEL_CH", event, file, args);
 }
 
-} // namespace ncclsee::v4::tracer::kernelCh
+} // namespace ncclsee::v4::tracer

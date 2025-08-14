@@ -64,12 +64,7 @@ struct Context {
 
     ~Context() {
         for (const auto &group : groups | std::views::values) {
-            tracer::write_event(&group);
-        }
-        profiler::ProfilerTable table;
-        for (const auto &group : groups | std::views::values) {
-            const auto *event_ptr = static_cast<const EventBase *>(&group);
-            table.add_entry(event_ptr);
+            output::write_event(&group);
         }
     }
 
