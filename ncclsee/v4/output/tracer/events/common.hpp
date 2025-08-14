@@ -1,82 +1,45 @@
 #pragma once
 
+#include <nlohmann/json.hpp>
+
 #include "ncclsee/v4/events/event.hpp"
 
 #include "ncclsee/utils/utils.hpp"
 
 namespace ncclsee::v4::tracer::common {
 
-inline void print_start(const char *name, const char *category,
-                        const EventBase *event, FILE *file,
-                        const std::map<std::string, std::string> &args) {
-    fprintf(file,
-            "\t{"
-            "\"name\": \"%s\", "
-            "\"cat\": \"%s\", "
-            "\"ph\": \"b\", "
-            "\"id\": %lu, "
-            "\"pid\": %d, "
-            "\"tid\": %d, "
-            "\"ts\": %ld, "
-            "\"args\": { "
-            "\"devId\": %d, "
-            "\"opId\": %lu, "
-            "\"rank\": %d",
-            name,                                //
-            category,                            //
-            event->pool_idx,                     //
-            getpid(),                            //
-            gettid(),                            //
-            utils::us_since_start(event->start), //
-            utils::device_id(),                  //
-            event->operation_id,                 //
-            event->rank                          //
-    );
+inline void write(const char *name, const char *category,
+                  const EventBase *event, FILE *file,
+                  const nlohmann::json &extra_args) {
+    nlohmann::json args = {{"devId", utils::device_id()},
+                           {"opId", event->operation_id},
+                           {"rank", event->rank}};
 
-    if (not args.empty()) {
-        fprintf(file, ", ");
-        for (auto it = args.begin(); it != args.end(); ++it) {
-            const auto &[key, value] = *it;
-            fprintf(file, "\"%s\": \"%s\"", key.c_str(), value.c_str());
-            if (std::next(it) != args.end()) {
-                fprintf(file, ", ");
-            }
-        }
+    // Merge extra arguments if provided
+    if (not extra_args.empty()) {
+        args.merge_patch(extra_args);
     }
-    fprintf(file, " }},\n");
+
+    nlohmann::json begin = {{"name", name},
+                            {"cat", category},
+                            {"ph", "b"},
+                            {"id", event->pool_idx},
+                            {"pid", getpid()},
+                            {"tid", gettid()},
+                            {"ts", utils::us_since_start(event->start)},
+                            {"args", args}};
+
+    fprintf(file, "\t%s,\n", begin.dump().c_str());
+
+    nlohmann::json end = {{"name", name},
+                          {"cat", category},
+                          {"ph", "e"},
+                          {"id", event->pool_idx},
+                          {"pid", getpid()},
+                          {"tid", gettid()},
+                          {"ts", utils::us_since_start(event->stop)}};
+
+    fprintf(file, "\t%s,\n", end.dump().c_str());
 }
 
-inline void print_start(const char *name, const char *category,
-                        const EventBase *event, FILE *file) {
-    static const std::map<std::string, std::string> empty_args;
-    print_start(name, category, event, file, empty_args);
-}
-
-inline void print_end(const char *name, const char *category,
-                      const EventBase *event, FILE *file) {
-    fprintf(file,
-            "\t{"
-            "\"name\": \"%s\", "
-            "\"cat\": \"%s\", "
-            "\"ph\": \"e\", "
-            "\"id\": %lu, "
-            "\"pid\": %d, "
-            "\"tid\": %d, "
-            "\"ts\": %ld, "
-            "\"args\": { "
-            "\"devId\": %d, "
-            "\"opId\": %lu, "
-            "\"rank\": %d "
-            " }},\n",
-            name,                               //
-            category,                           //
-            event->pool_idx,                    //
-            getpid(),                           //
-            gettid(),                           //
-            utils::us_since_start(event->stop), //
-            utils::device_id(),                 //
-            event->operation_id,                //
-            event->rank                         //
-    );
-}
 } // namespace ncclsee::v4::tracer::common

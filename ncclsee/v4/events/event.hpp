@@ -150,6 +150,7 @@ struct Net final : EventBase {
 struct KernelCh final : EventBase {
     KernelCh() = delete;
 
+    // 1 ptimer cycle = 1 ns
     uint64_t ptimer_start;
     uint64_t ptimer_stop;
 
@@ -158,7 +159,7 @@ struct KernelCh final : EventBase {
           ptimer_stop(0) {}
 
     [[nodiscard]] double duration() const override {
-        if (ptimer_stop == 0) {
+        if (std::cmp_equal(ptimer_stop, 0)) {
             return 0.0; // Event has not stopped yet
         }
         return utils::ptimers_to_secs(ptimer_start, ptimer_stop);

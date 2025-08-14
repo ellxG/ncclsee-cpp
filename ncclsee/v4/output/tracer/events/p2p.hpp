@@ -1,5 +1,7 @@
 #pragma once
 
+#include <nlohmann/json.hpp>
+
 #include "ncclsee/v4/output/tracer/events/events.hpp"
 
 #include "ncclsee/v4/output/tracer/events/common.hpp"
@@ -7,28 +9,18 @@
 
 namespace ncclsee::v4::tracer::p2p {
 
-inline void write_start(const P2P &p, FILE *file) {
-    std::map<std::string, std::string> args;
-    args["count"] = std::to_string(p.p2p.count);
-    args["datatype"] = p.p2p.datatype;
-    args["nChannels"] = std::to_string(p.p2p.nChannels);
-    args["peer"] = std::to_string(p.p2p.peer);
-
-    common::print_start(p.p2p.func, "P2P", &p, file, args);
-}
-
-inline void write_end(const P2P &p, FILE *file) {
-    common::print_end("P2P", "P2P", &p, file);
-}
-
 inline void write(const P2P *event, FILE *file) {
-    write_start(*event, file);
+    nlohmann::json args = {{"func", event->p2p.func},
+                           {"count", event->p2p.count},
+                           {"datatype", event->p2p.datatype},
+                           {"nChannels", event->p2p.nChannels},
+                           {"peer", event->p2p.peer}};
+
+    common::write("P2P", "P2P", event, file, args);
 
     for (const auto *child : event->children) {
         write_event(child, file);
     }
-
-    write_end(*event, file);
 }
 
 } // namespace ncclsee::v4::tracer::p2p

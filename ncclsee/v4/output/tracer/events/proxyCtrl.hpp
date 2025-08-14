@@ -6,18 +6,8 @@
 
 namespace ncclsee::v4::tracer::proxyCtrl {
 
-inline void write_start(const ProxyCtrl &ctrl, FILE *file) {
-    common::print_start("ProxyCtrl", "PROXY_CTRL", &ctrl, file);
-}
-
-inline void write_end(const ProxyCtrl &ctrl, FILE *file) {
-    common::print_end("ProxyCtrl", "PROXY_CTRL", &ctrl, file);
-}
-
 inline void write(const ProxyCtrl *event, FILE *file) {
-    write_start(*event, file);
-    // ProxyCtrl should have no children
-    write_end(*event, file);
+    common::write("ProxyCtrl", "PROXY_CTRL", event, file, {});
 }
 
 } // namespace ncclsee::v4::tracer::proxyCtrl

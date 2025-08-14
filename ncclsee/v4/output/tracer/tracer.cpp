@@ -28,10 +28,10 @@ void write_header(FILE *f) {
 }
 
 void write_tailer(FILE *f) {
-    fprintf(f, "\t{}\n"                        // Empty event to close the trace
-               "],\n"                          // Close traceEvents array
-               "\"displayTimeUnit\": \"ns\"\n" // Specify time unit
-               "}");                           // Close the JSON object
+    fprintf(f, "\t{}\n" // Empty event to close the trace
+               "]\n"    // Close traceEvents array
+               //"\"displayTimeUnit\": \"ns\"\n" // Specify time unit
+               "}"); // Close the JSON object
 }
 
 inline auto get_file() {

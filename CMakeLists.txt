@@ -27,6 +27,7 @@ target_include_directories(ncclsee
     SYSTEM
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/ext-libs/spdlog/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ext-libs/json/include"
 )
 
 # Find CUDA toolkit (required for CUDA::cudart target)
