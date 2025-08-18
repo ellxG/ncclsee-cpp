@@ -13,14 +13,13 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     logger::debug("Event start for collective (function: {})",
                   eDescr->coll.func);
 
-    auto *ctx = static_cast<ncclsee::v4::Context *>(context);
+    auto *ctx = static_cast<Context *>(context);
     if (!ctx) {
         logger::error("Event start called with null context");
         return ncclInvalidUsage;
     }
 
-    const auto &event =
-        Context::add_event_to_pool(ctx->coll, ctx, eHandle, eDescr);
+    const auto &event = Context::create_event<Collective>(ctx, eHandle, eDescr);
 
     logger::debug("Event collective started (rank: {}, op. id: {}, func: {}, "
                   "count: {}, datatype: {})",

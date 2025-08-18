@@ -12,16 +12,13 @@ inline ncclResult_t event_start(void *context, void **eHandle,
                                 ncclProfilerEventDescr_v4_t *eDescr) {
     logger::debug("Event start for kernel");
 
-    auto *ctx = static_cast<ncclsee::v4::Context *>(context);
+    auto *ctx = static_cast<Context *>(context);
     if (!ctx) {
         logger::error("Event start called with null context");
         return ncclInvalidUsage;
     }
 
-    auto &event =
-        Context::add_event_to_pool(ctx->kernel_ch, ctx, eHandle, eDescr);
-
-    event.ptimer_start = eDescr->kernelCh.pTimer;
+    auto &event = Context::create_event<KernelCh>(ctx, eHandle, eDescr);
 
     logger::debug(
         "Event kernel started (rank: {}, op. id: {}, channel ID: {}).",

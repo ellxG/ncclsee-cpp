@@ -59,14 +59,14 @@ inline std::string_view type_to_str(int type) {
 struct EventBase : ncclProfilerEventDescr_v4_t {
     id_t operation_id; // Operation ID
 
-    size_t pool_idx; // Index in the event pool
+    id_t event_id; // Event ID
 
     Context *ctx; // Pointer to the context
 
     time_point_t start; // start time of the event
     time_point_t stop;  // stop time of the event
 
-    std::set<EventBase *> children; // Child events
+    std::set<std::unique_ptr<EventBase>> children; // Child events
 
     EventBase() = delete;
 
@@ -80,7 +80,7 @@ struct EventBase : ncclProfilerEventDescr_v4_t {
 
     [[nodiscard]] virtual auto effective_stop() const -> time_point_t {
         auto impl_stop = this->stop;
-        for (const auto *child : children) {
+        for (const auto &child : children) {
             impl_stop = std::max(impl_stop, child->effective_stop());
         }
         return impl_stop;
@@ -100,10 +100,18 @@ struct EventBase : ncclProfilerEventDescr_v4_t {
         return std::chrono::duration<double>(rt_stop - rt_start).count();
     }
 
+    [[nodiscard]] virtual auto is_complete() const -> bool {
+        auto complete = effective_stop() != time_point_t();
+        for (const auto &child : children) {
+            complete = complete && child->is_complete();
+        }
+        return complete;
+    }
+
     void report(const int level = 0) const {
         const auto children_accumulated_time =
             std::accumulate(children.begin(), children.end(), 0.0,
-                            [](const double sum, const EventBase *child) {
+                            [](const auto sum, const auto &child) {
                                 return sum + child->duration();
                             });
 
@@ -124,7 +132,7 @@ struct EventBase : ncclProfilerEventDescr_v4_t {
 
     void report_children(const int level = 0) const {
         this->report(level);
-        for (const auto *child : children) {
+        for (const auto &child : children) {
             child->report_children(level + 1);
         }
     }
@@ -134,6 +142,22 @@ struct Collective final : EventBase {
     Collective() = delete;
     Collective(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
         : EventBase(descr, ctx) {}
+
+    [[nodiscard]] auto is_complete() const -> bool override {
+        // A collective operation should have at least nChannel kernels finished
+        // The rest of the children should also be complete
+        std::size_t n_kernels_finished = 0;
+        for (const auto &child : children) {
+            const auto child_complete = child->is_complete();
+            if (!child_complete) {
+                return false;
+            }
+            if (child->type == ncclProfileKernelCh) {
+                n_kernels_finished++;
+            }
+        }
+        return n_kernels_finished >= coll.nChannels;
+    }
 };
 
 struct P2P final : EventBase {

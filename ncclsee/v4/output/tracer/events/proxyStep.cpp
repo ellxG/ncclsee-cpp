@@ -9,8 +9,8 @@ void Tracer::write(const ProxyStep *event, FILE *file) const {
 
     common::write("ProxyStep", "PROXY_STEP", event, file, args);
 
-    for (const auto *child : event->children) {
-        write(child, file);
+    for (const auto &child : event->children) {
+        write(child.get(), file);
     }
 }
 

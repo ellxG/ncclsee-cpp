@@ -18,8 +18,7 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    const auto &event =
-        Context::add_event_to_pool(ctx->p2p, ctx, eHandle, eDescr);
+    const auto &event = Context::create_event<P2P>(ctx, eHandle, eDescr);
 
     logger::debug(
         "Event P2P started (rank: {}, op. id: {}, func: {}, count: {}, "

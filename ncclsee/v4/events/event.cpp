@@ -8,10 +8,7 @@ EventBase::EventBase(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
     auto parent = static_cast<EventBase *>(this->parentObj);
 
     operation_id = parentObj ? parent->operation_id : ctx->next_operation_id();
-
-    if (parent) {
-        parent->children.insert(this);
-    }
+    event_id = ctx->next_event_id(type);
 
     start = time_point_t::clock::now();
 }

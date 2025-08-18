@@ -13,8 +13,8 @@ void Tracer::write(const P2P *event, FILE *file) const {
 
     common::write("P2P", "P2P", event, file, args);
 
-    for (const auto *child : event->children) {
-        write(child, file);
+    for (const auto &child : event->children) {
+        write(child.get(), file);
     }
 }
 

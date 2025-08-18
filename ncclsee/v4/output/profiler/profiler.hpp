@@ -94,7 +94,7 @@ class Profiler {
 
     void add_entry(const Group *group) {
         for (const auto &child : group->children) {
-            add_entry(child);
+            add_entry(child.get());
         }
     }
 

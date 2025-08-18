@@ -8,8 +8,7 @@
 
 #include "ncclsee/utils/EventPool.hpp"
 
-#include "ncclsee/v4/output/profiler/profiler.hpp"
-#include "ncclsee/v4/output/tracer/tracer.hpp"
+#include "ncclsee/v4/output/output.hpp"
 
 namespace ncclsee::v4 {
 
@@ -37,56 +36,136 @@ static const size_t NCCLSEE_POOL_SIZE = []() {
 }();
 
 struct Context {
+  private:
+    static auto callback_group([[maybe_unused]] const size_t idx,
+                               const Group &event) -> FlushDecision {
+        if (not event.is_complete()) {
+            return FlushDecision::Keep;
+        }
+        output::write_event(&event);
+        return FlushDecision::Remove;
+    }
+
+    static auto callback_proxyCtrl([[maybe_unused]] const size_t idx,
+                                   const ProxyCtrl &event) -> FlushDecision {
+        if (not event.is_complete()) {
+            return FlushDecision::Keep;
+        }
+        output::write_event(&event);
+        return FlushDecision::Remove;
+    }
+
+  public:
     EventPool<Group> groups;         // Pool for group events
-    EventPool<Collective> coll;      // Pool for collective events
-    EventPool<P2P> p2p;              // Pool for P2P events
-    EventPool<ProxyOp> proxy_op;     // Pool for proxy operation
-    EventPool<ProxyStep> proxy_step; // Pool for proxy step events
     EventPool<ProxyCtrl> proxy_ctrl; // Pool for proxy control events
-    EventPool<Net> net_plugin;       // Pool for network plugin events
-    EventPool<KernelCh> kernel_ch;   // Pool for kernel channel events
 
     std::atomic<id_t> next_op_id{0}; // Next operation ID to assign
+
+    std::atomic<id_t> next_collective_id{0};
+    std::atomic<id_t> next_group_id{0};
+    std::atomic<id_t> next_kernelCh_id{0};
+    std::atomic<id_t> next_net_id{0};
+    std::atomic<id_t> next_p2p_id{0};
+    std::atomic<id_t> next_proxyOp_id{0};
+    std::atomic<id_t> next_proxyStep_id{0};
+    std::atomic<id_t> next_proxyCtrl_id{0};
 
     auto next_operation_id() {
         return next_op_id.fetch_add(1, std::memory_order_relaxed);
     }
 
-    Context()
-        : groups(NCCLSEE_POOL_SIZE),     //
-          coll(NCCLSEE_POOL_SIZE),       //
-          p2p(NCCLSEE_POOL_SIZE),        //
-          proxy_op(NCCLSEE_POOL_SIZE),   //
-          proxy_step(NCCLSEE_POOL_SIZE), //
-          proxy_ctrl(NCCLSEE_POOL_SIZE), //
-          net_plugin(NCCLSEE_POOL_SIZE), //
-          kernel_ch(NCCLSEE_POOL_SIZE) {}
-
-    ~Context() {
-        for (const auto &group : groups | std::views::values) {
-            output::write_event(&group);
+    auto next_event_id(auto type) {
+        switch (type) {
+        case ncclProfileGroup:
+            return next_group_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileColl:
+            return next_collective_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileKernelCh:
+            return next_kernelCh_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileNetPlugin:
+            return next_net_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileP2p:
+            return next_p2p_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileProxyOp:
+            return next_proxyOp_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileProxyStep:
+            return next_proxyStep_id.fetch_add(1, std::memory_order_relaxed);
+        case ncclProfileProxyCtrl:
+            return next_proxyCtrl_id.fetch_add(1, std::memory_order_relaxed);
+        default:
+            logger::error("Unknown event type: {}", type);
+            return static_cast<id_t>(0);
         }
     }
 
-    static auto &add_event_to_pool(auto &container, void *context_ptr,
-                                   void **eHandle,
-                                   ncclProfilerEventDescr_v4_t *eDescr) {
+    Context()
+        : groups(NCCLSEE_POOL_SIZE, &callback_group),
+          proxy_ctrl(NCCLSEE_POOL_SIZE, &callback_proxyCtrl) {}
+
+    template <typename EventType>
+    static auto create_event(void *context_ptr, void **eHandle,
+                             ncclProfilerEventDescr_v4_t *eDescr)
+        -> EventType & {
         auto context = static_cast<Context *>(context_ptr);
 
-        const auto &[idx, it, success] = container.emplace(*eDescr, context);
+        const auto parent = static_cast<EventBase *>(eDescr->parentObj);
+
+        const auto &[it, success] = parent->children.emplace(
+            std::make_unique<EventType>(*eDescr, context));
+
         if (!success) {
             logger::error("Event start failed to emplace event of type {}",
                           eDescr->type);
         }
-        auto &event = it->second;
-        event.pool_idx = idx;
 
+        auto *event = it->get();
+        *eHandle = event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event->rank, event->operation_id, event->type);
+
+        return *dynamic_cast<EventType *>(event);
+    }
+
+    static auto create_group(void *context_ptr, void **eHandle,
+                             ncclProfilerEventDescr_v4_t *eDescr) -> Group & {
+        auto context = static_cast<Context *>(context_ptr);
+        const auto [idx, it, success] =
+            context->groups.emplace(*eDescr, context);
+
+        if (!success) {
+            logger::error("Group start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+
+        auto &event = it->second;
         *eHandle = &event;
 
         logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
                       event.rank, event.operation_id, event.type);
 
-        return it->second;
+        return event;
+    }
+
+    static auto create_proxyCtrl(void *context_ptr, void **eHandle,
+                                 ncclProfilerEventDescr_v4_t *eDescr)
+        -> ProxyCtrl & {
+        auto context = static_cast<Context *>(context_ptr);
+        const auto [idx, it, success] =
+            context->proxy_ctrl.emplace(*eDescr, context);
+
+        if (!success) {
+            logger::error("Group start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+
+        auto &event = it->second;
+        *eHandle = &event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event.rank, event.operation_id, event.type);
+
+        return event;
     }
 };
 

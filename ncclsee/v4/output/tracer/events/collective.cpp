@@ -20,8 +20,8 @@ void Tracer::write(const Collective *event, FILE *file) const {
 
     common::write(event->coll.func, "COLL", event, file, args);
 
-    for (const auto *child : event->children) {
-        write(child, file);
+    for (const auto &child : event->children) {
+        write(child.get(), file);
     }
 }
 

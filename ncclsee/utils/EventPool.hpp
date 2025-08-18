@@ -1,11 +1,9 @@
 #pragma once
 
+#include <functional>
 #include <iostream>
 #include <mutex>
-#include <unordered_map>
-
-#include <functional>
-#include <mutex>
+#include <ranges>
 #include <unordered_map>
 #include <utility>
 
@@ -20,10 +18,11 @@ template <typename T> class EventPool {
     std::size_t max_size_;
     size_t next_id_ = 0;
     FlushCallback flush_cb_;
-    mutable std::mutex mtx_;
+    mutable std::recursive_mutex mtx_;
 
   public:
-    explicit EventPool(std::size_t maxSize, FlushCallback cb = default_callback)
+    explicit EventPool(const std::size_t maxSize,
+                       FlushCallback cb = default_callback)
         : max_size_(maxSize), flush_cb_(std::move(cb)) {}
 
     ~EventPool() { flush_internal(); }
@@ -42,6 +41,11 @@ template <typename T> class EventPool {
         if (data_.size() >= max_size_) {
             flush_internal();
         }
+        if (data_.size() >= max_size_) {
+            throw std::runtime_error(
+                "EventPool is still full after flushing. Consider increasing "
+                "the pool size.");
+        }
 
         const size_t key = next_id_++;
         const auto &[it, success] =
@@ -56,6 +60,11 @@ template <typename T> class EventPool {
     auto insert(T &&value) { return emplace(std::move(value)); }
 
     auto &at(size_t key) {
+        std::lock_guard lock(mtx_);
+        return data_.at(key);
+    }
+
+    auto &at(size_t key) const {
         std::lock_guard lock(mtx_);
         return data_.at(key);
     }
@@ -81,12 +90,8 @@ template <typename T> class EventPool {
     }
 
     void flush_internal() {
-        for (auto it = data_.begin(); it != data_.end();) {
-            if (flush_cb_(it->first, it->second) == FlushDecision::Remove) {
-                it = data_.erase(it);
-            } else {
-                ++it;
-            }
-        }
+        std::erase_if(data_, [&](auto &kv) {
+            return flush_cb_(kv.first, kv.second) == FlushDecision::Remove;
+        });
     }
 };
