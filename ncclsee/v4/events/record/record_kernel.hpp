@@ -20,7 +20,9 @@ event_record(void *eHandle, const ncclProfilerEventState_v4_t eState,
         logger::debug("KernelCh: Stopping channel for op. id: {}",
                       event->operation_id);
         auto *kernel_event = dynamic_cast<KernelCh *>(event);
-        kernel_event->ptimer_stop = eStateArgs->kernelCh.pTimer;
+        kernel_event->ptimer_stop_raw = eStateArgs->kernelCh.pTimer;
+        kernel_event->ptimer_stop =
+            eStateArgs->kernelCh.pTimer + utils::gpu_clock_offset();
         break;
     }
     default:

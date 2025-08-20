@@ -5,6 +5,22 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+
+
+# If -DCMAKE_CUDA_ARCHITECTURES is not set, use the default architecture
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES "70;75;80;86;89;90")
+endif()
+
+set_source_files_properties(
+    ncclsee/utils/clock_gpu.cu
+    PROPERTIES
+        LANGUAGE CUDA
+        CUDA_STANDARD 17
+)
+
 add_library(ncclsee SHARED
     ncclsee/ncclsee.cpp
     ncclsee/v4/ncclsee-v4.cpp
@@ -19,6 +35,7 @@ add_library(ncclsee SHARED
     ncclsee/v4/output/tracer/events/proxyOp.cpp
     ncclsee/v4/output/tracer/events/proxyStep.cpp
     ncclsee/utils/logger.cpp
+    ncclsee/utils/clock_gpu.cu
 )
 
 target_include_directories(ncclsee
