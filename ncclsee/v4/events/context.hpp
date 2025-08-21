@@ -1,7 +1,5 @@
 #pragma once
 
-#include <ranges>
-
 #include <nccl/profiler.h>
 
 #include "ncclsee/v4/events/event.hpp"
@@ -55,6 +53,31 @@ struct Context {
         return FlushDecision::Remove;
     }
 
+    static auto event_factory(ncclProfilerEventDescr_v4_t *eDescr, Context *ctx)
+        -> EventBase * {
+        switch (eDescr->type) {
+        case ncclProfileGroup:
+            return new Group(*eDescr, ctx);
+        case ncclProfileColl:
+            return new Collective(*eDescr, ctx);
+        case ncclProfileP2p:
+            return new P2P(*eDescr, ctx);
+        case ncclProfileProxyOp:
+            return new ProxyOp(*eDescr, ctx);
+        case ncclProfileProxyStep:
+            return new ProxyStep(*eDescr, ctx);
+        case ncclProfileProxyCtrl:
+            return new ProxyCtrl(*eDescr, ctx);
+        case ncclProfileKernelCh:
+            return new KernelCh(*eDescr, ctx);
+        case ncclProfileNetPlugin:
+            return new Net(*eDescr, ctx);
+        default:
+            logger::error("Unknown event type: {}", eDescr->type);
+            return nullptr;
+        }
+    }
+
   public:
     EventPool<Group> groups;         // Pool for group events
     EventPool<ProxyCtrl> proxy_ctrl; // Pool for proxy control events
@@ -106,25 +129,29 @@ struct Context {
     static auto create_event(void *context_ptr, void **eHandle,
                              ncclProfilerEventDescr_v4_t *eDescr)
         -> EventType & {
-        auto context = static_cast<Context *>(context_ptr);
+        const auto context = static_cast<Context *>(context_ptr);
 
         const auto parent = static_cast<EventBase *>(eDescr->parentObj);
 
-        const auto &[it, success] = parent->children.emplace(
-            std::make_unique<EventType>(*eDescr, context));
+        auto *event = event_factory(eDescr, context);
+        if (!event) {
+            throw std::runtime_error("Failed to create event of type " +
+                                     std::to_string(eDescr->type));
+        }
+
+        const auto &[it, success] =
+            parent->children.emplace(std::unique_ptr<EventBase>(event));
 
         if (!success) {
             logger::error("Event start failed to emplace event of type {}",
                           eDescr->type);
         }
-
-        auto *event = it->get();
         *eHandle = event;
 
         logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
                       event->rank, event->operation_id, event->type);
 
-        return *dynamic_cast<EventType *>(event);
+        return *static_cast<EventType *>(event);
     }
 
     static auto create_group(void *context_ptr, void **eHandle,
