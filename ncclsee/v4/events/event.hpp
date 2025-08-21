@@ -149,8 +149,7 @@ struct Collective final : EventBase {
         // The rest of the children should also be complete
         std::size_t n_kernels_finished = 0;
         for (const auto &child : children) {
-            const auto child_complete = child->is_complete();
-            if (!child_complete) {
+            if (not child->is_complete()) {
                 return false;
             }
             if (child->type == ncclProfileKernelCh) {
@@ -208,13 +207,17 @@ struct KernelCh final : EventBase {
           ptimer_stop(0) {}
 
     [[nodiscard]] auto effective_start() const -> time_point_t override {
-        // return stop - std::chrono::nanoseconds(ptimer_stop - ptimer_start);
-        // Return time point from ptimer_start
-        return time_point_t(std::chrono::nanoseconds(ptimer_start));
+        // Because of the GPU clock offset, we need to make sure that the kernel
+        // doesn't start before the parent event
+        const auto kernel_start =
+            time_point_t(std::chrono::nanoseconds(ptimer_start));
+        return std::max(kernel_start,
+                        static_cast<EventBase *>(parentObj)->effective_start());
     }
 
     [[nodiscard]] auto effective_stop() const -> time_point_t override {
-        return time_point_t(std::chrono::nanoseconds(ptimer_stop));
+        return effective_start() +
+               std::chrono::nanoseconds(ptimer_stop - ptimer_start);
     }
 
     [[nodiscard]] double runtime() const override {
