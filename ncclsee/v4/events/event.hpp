@@ -1,6 +1,7 @@
 #pragma once
 
 #include <numeric>
+#include <ranges>
 #include <set>
 #include <string_view>
 
@@ -71,7 +72,7 @@ struct EventBase : ncclProfilerEventDescr_v4_t {
 
     EventBase() = delete;
 
-    explicit EventBase(ncclProfilerEventDescr_v4_t &descr, Context *ctx);
+    explicit EventBase(const ncclProfilerEventDescr_v4_t &descr, Context *ctx);
 
     virtual ~EventBase() = default;
 
@@ -158,6 +159,35 @@ struct Collective final : EventBase {
         }
         return n_kernels_finished >= coll.nChannels;
     }
+
+    [[nodiscard]] auto runtime() const -> double override {
+        if (not is_complete()) {
+            return 0.0;
+        }
+
+        // For collective operations, the runtime is defined as the time to
+        // launch the kernels plus the time taken by the kernels to execute.
+        const auto rt_coll =
+            std::chrono::duration<double>(this->stop - start).count();
+
+        auto first_kernel_start = std::numeric_limits<time_point_t>::max();
+        auto last_kernel_end = time_point_t();
+
+        const auto is_children = [](const auto &c) {
+            return c->type == ncclProfileKernelCh;
+        };
+
+        for (const auto &child : children | std::views::filter(is_children)) {
+            first_kernel_start = std::min(first_kernel_start, child->start);
+            last_kernel_end = std::max(last_kernel_end, child->stop);
+        }
+
+        const auto rt_kernels =
+            std::chrono::duration<double>(last_kernel_end - first_kernel_start)
+                .count();
+
+        return rt_coll + rt_kernels;
+    }
 };
 
 struct P2P final : EventBase {
@@ -200,19 +230,23 @@ struct KernelCh final : EventBase {
     uint64_t ptimer_start;
     uint64_t ptimer_stop;
 
-    KernelCh(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
-        : EventBase(descr, ctx), ptimer_start_raw(descr.kernelCh.pTimer),
-          ptimer_stop_raw(0),
-          ptimer_start(descr.kernelCh.pTimer + utils::gpu_clock_offset()),
+    KernelCh(const ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+        : EventBase(descr, ctx),                                           //
+          ptimer_start_raw(descr.kernelCh.pTimer),                         //
+          ptimer_stop_raw(0),                                              //
+          ptimer_start(descr.kernelCh.pTimer + utils::gpu_clock_offset()), //
           ptimer_stop(0) {}
 
     [[nodiscard]] auto effective_start() const -> time_point_t override {
-        // Because of the GPU clock offset, we need to make sure that the kernel
-        // doesn't start before the parent event
+        // Kernel start time is based on a GPU timer (pTimer), which has an
+        // offset from the CPU clock. We need to adjust the start time
+        // accordingly. Additionally, the effective start time should not be
+        // earlier than the parent's finish time (as the parent finishes when
+        // the kernel is queued).
         const auto kernel_start =
             time_point_t(std::chrono::nanoseconds(ptimer_start));
         return std::max(kernel_start,
-                        static_cast<EventBase *>(parentObj)->effective_start());
+                        static_cast<EventBase *>(parentObj)->stop);
     }
 
     [[nodiscard]] auto effective_stop() const -> time_point_t override {

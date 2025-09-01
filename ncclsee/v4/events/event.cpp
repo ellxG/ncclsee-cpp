@@ -3,7 +3,7 @@
 
 namespace ncclsee::v4 {
 
-EventBase::EventBase(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
+EventBase::EventBase(const ncclProfilerEventDescr_v4_t &descr, Context *ctx)
     : ncclProfilerEventDescr_v4_t(descr), ctx(ctx) {
     auto parent = static_cast<EventBase *>(this->parentObj);
 
