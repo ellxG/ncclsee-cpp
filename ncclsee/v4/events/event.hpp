@@ -144,49 +144,8 @@ struct Collective final : EventBase {
     Collective(ncclProfilerEventDescr_v4_t &descr, Context *ctx)
         : EventBase(descr, ctx) {}
 
-    [[nodiscard]] auto is_complete() const -> bool override {
-        // A collective operation should have at least nChannel kernels finished
-        // The rest of the children should also be complete
-        std::size_t n_kernels_finished = 0;
-        for (const auto &child : children) {
-            if (not child->is_complete()) {
-                return false;
-            }
-            if (child->type == ncclProfileKernelCh) {
-                n_kernels_finished++;
-            }
-        }
-        return n_kernels_finished >= coll.nChannels;
-    }
-
-    [[nodiscard]] auto runtime() const -> double override {
-        if (not is_complete()) {
-            return 0.0;
-        }
-
-        // For collective operations, the runtime is defined as the time to
-        // launch the kernels plus the time taken by the kernels to execute.
-        const auto rt_coll =
-            std::chrono::duration<double>(this->stop - start).count();
-
-        auto first_kernel_start = std::numeric_limits<time_point_t>::max();
-        auto last_kernel_end = time_point_t();
-
-        const auto is_children = [](const auto &c) {
-            return c->type == ncclProfileKernelCh;
-        };
-
-        for (const auto &child : children | std::views::filter(is_children)) {
-            first_kernel_start = std::min(first_kernel_start, child->start);
-            last_kernel_end = std::max(last_kernel_end, child->stop);
-        }
-
-        const auto rt_kernels =
-            std::chrono::duration<double>(last_kernel_end - first_kernel_start)
-                .count();
-
-        return rt_coll + rt_kernels;
-    }
+    [[nodiscard]] auto is_complete() const -> bool override;
+    [[nodiscard]] auto runtime() const -> double override;
 };
 
 struct P2P final : EventBase {

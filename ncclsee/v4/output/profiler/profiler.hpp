@@ -41,8 +41,19 @@ struct KeyHash : std::unary_function<Key, std::size_t> {
 };
 
 struct Value {
-    size_t n_operations;
-    double seconds;
+    size_t n_operations = 0;
+    double seconds = 0.0;
+
+    auto operator+=(const Value &rhs) -> Value & {
+        n_operations += rhs.n_operations;
+        seconds += rhs.seconds;
+        return *this;
+    }
+
+    friend auto operator+(Value lhs, const Value &rhs) -> Value {
+        lhs += rhs;
+        return lhs;
+    }
 };
 
 class Profiler {
@@ -56,7 +67,8 @@ class Profiler {
     Profiler(std::filesystem::path file) : file_(std::move(file)) {}
 
     ~Profiler() {
-        File file(file_);
+        const File file(file_);
+        write_header(file.get());
         for (const auto &[key, value] : table_) {
             fprintf(file.get(), "%s,%zu,%s,%zu,%.6f\n", key.operation.data(),
                     key.size, key.datatype.data(), value.n_operations,
@@ -85,8 +97,7 @@ class Profiler {
   private:
     void add_entry(const Key &key, const Value &value) {
         if (const auto it = table_.find(key); it != table_.end()) {
-            it->second.n_operations += value.n_operations;
-            it->second.seconds += value.seconds;
+            it->second += value;
         } else {
             table_[key] = value;
         }
