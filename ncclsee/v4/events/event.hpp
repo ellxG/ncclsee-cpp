@@ -8,7 +8,6 @@
 #include <nccl/profiler.h>
 #include <nccl/profiler_v4.h>
 
-#include "ncclsee/utils/clock.hpp"
 #include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/types.hpp"
 #include "ncclsee/utils/utils.hpp"
@@ -224,29 +223,20 @@ struct KernelCh final : EventBase {
     KernelCh() = delete;
 
     // 1 ptimer cycle = 1 ns
-    uint64_t ptimer_start_raw;
-    uint64_t ptimer_stop_raw;
-
     uint64_t ptimer_start;
     uint64_t ptimer_stop;
 
     KernelCh(const ncclProfilerEventDescr_v4_t &descr, Context *ctx)
-        : EventBase(descr, ctx),                                           //
-          ptimer_start_raw(descr.kernelCh.pTimer),                         //
-          ptimer_stop_raw(0),                                              //
-          ptimer_start(descr.kernelCh.pTimer + utils::gpu_clock_offset()), //
+        : EventBase(descr, ctx), ptimer_start(descr.kernelCh.pTimer),
           ptimer_stop(0) {}
 
     [[nodiscard]] auto effective_start() const -> time_point_t override {
         // Kernel start time is based on a GPU timer (pTimer), which has an
-        // offset from the CPU clock. We need to adjust the start time
-        // accordingly. Additionally, the effective start time should not be
-        // earlier than the parent's finish time (as the parent finishes when
-        // the kernel is queued).
-        const auto kernel_start =
-            time_point_t(std::chrono::nanoseconds(ptimer_start));
-        return std::max(kernel_start,
-                        static_cast<EventBase *>(parentObj)->stop);
+        // offset from the CPU clock. We would need to adjust the start time
+        // accordingly (very hard with us precision).
+        // Therefore, we simply assume the start time to be the parent's finish
+        // time (as the parent finishes when the kernel is queued).
+        return static_cast<EventBase *>(parentObj)->stop;
     }
 
     [[nodiscard]] auto effective_stop() const -> time_point_t override {

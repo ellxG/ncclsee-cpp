@@ -11,37 +11,40 @@ namespace ncclsee::v4::tracer::common {
 inline void write(const char *name, const char *category,
                   const EventBase *event, FILE *file,
                   const nlohmann::json &extra_args) {
-    nlohmann::json args = {{"devId", utils::device_id()},
-                           {"opId", event->operation_id},
-                           {"rank", event->rank},
-                           {"eventDur_us", event->duration() * 1e6},
-                           {"runtime_us", event->runtime() * 1e6}};
+    nlohmann::json args = {
+        {"devId", utils::device_id()},
+        {"opId", event->operation_id},
+        {"rank", event->rank},
+        {"start_us_raw", utils::us_since_epoch(event->start)},
+        {"stop_us_raw", utils::us_since_epoch(event->stop)},
+        {"eventDur_us", event->duration() * 1e6},
+        {"runtime_us", event->runtime() * 1e6}};
 
     // Merge extra arguments if provided
     if (not extra_args.empty()) {
         args.merge_patch(extra_args);
     }
 
-    nlohmann::json begin = {
+    const nlohmann::json begin = {
         {"name", name},
         {"cat", category},
         {"ph", "b"},
         {"id", event->event_id},
         {"pid", getpid()},
         {"tid", gettid()},
-        {"ts", utils::us_since_start(event->effective_start())},
+        {"ts", utils::us_since_epoch(event->effective_start())},
         {"args", args}};
 
     fprintf(file, "\t%s,\n", begin.dump().c_str());
 
-    nlohmann::json end = {
+    const nlohmann::json end = {
         {"name", name},
         {"cat", category},
         {"ph", "e"},
         {"id", event->event_id},
         {"pid", getpid()},
         {"tid", gettid()},
-        {"ts", utils::us_since_start(event->effective_stop())}};
+        {"ts", utils::us_since_epoch(event->effective_stop())}};
 
     fprintf(file, "\t%s,\n", end.dump().c_str());
 }

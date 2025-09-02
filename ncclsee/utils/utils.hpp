@@ -13,7 +13,6 @@
 #include "ncclsee/utils/types.hpp"
 
 namespace ncclsee::utils {
-static const auto START_TIME = time_point_t::clock::now();
 
 inline auto hostname() {
     char hostname[1024];
@@ -47,16 +46,18 @@ inline auto time_point_to_fmt(const time_point_t &time_point,
     return {time_buffer};
 }
 
-inline auto ns_since_start(const time_point_t &time_point) -> uint64_t {
-    const auto duration = time_point - START_TIME;
-    return std::chrono::duration_cast<std::chrono::nanoseconds>(duration)
-        .count();
+template <typename DurationType = std::chrono::nanoseconds>
+auto since_epoch(const time_point_t &time_point) -> uint64_t {
+    const auto duration = time_point.time_since_epoch();
+    return std::chrono::duration_cast<DurationType>(duration).count();
 }
 
-inline auto us_since_start(const time_point_t &time_point) -> uint64_t {
-    const auto duration = time_point - START_TIME;
-    return std::chrono::duration_cast<std::chrono::microseconds>(duration)
-        .count();
+inline auto ns_since_epoch(const time_point_t &time_point) -> uint64_t {
+    return since_epoch<std::chrono::nanoseconds>(time_point);
+}
+
+inline auto us_since_epoch(const time_point_t &time_point) -> uint64_t {
+    return since_epoch<std::chrono::microseconds>(time_point);
 }
 
 inline auto ptimers_to_secs(const uint64_t &begin, const uint64_t &end)
