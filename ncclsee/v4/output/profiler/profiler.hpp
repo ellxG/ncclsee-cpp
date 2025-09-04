@@ -34,7 +34,7 @@ struct Key {
     }
 };
 
-struct KeyHash : std::unary_function<Key, std::size_t> {
+struct KeyHash {
     std::size_t operator()(const Key &k) const {
         return std::hash<std::string>()(k.to_str());
     }
