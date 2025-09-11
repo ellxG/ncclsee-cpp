@@ -3,6 +3,7 @@
 #include <numeric>
 #include <set>
 #include <string_view>
+#include <utility>
 
 #include <nccl/profiler.h>
 #include <nccl/profiler_v4.h>

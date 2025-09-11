@@ -1,4 +1,7 @@
 #include "ncclsee/v4/events/event.hpp"
+
+#include <range/v3/view/filter.hpp>
+
 #include "ncclsee/v4/events/context.hpp"
 
 namespace ncclsee::v4 {
@@ -45,7 +48,7 @@ auto Collective::runtime() const -> double {
         return c->type == ncclProfileKernelCh;
     };
 
-    for (const auto &child_ptr : children | std::views::filter(is_children)) {
+    for (const auto &child_ptr : children | ranges::views::filter(is_children)) {
         auto *kernel = dynamic_cast<KernelCh *>(child_ptr.get());
         min_kernel_start = std::min(min_kernel_start, kernel->ptimer_start);
         max_kernel_end = std::max(max_kernel_end, kernel->ptimer_stop);
