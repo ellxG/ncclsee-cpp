@@ -1,7 +1,6 @@
 #pragma once
 
 #include <numeric>
-#include <ranges>
 #include <set>
 #include <string_view>
 
