@@ -1,7 +1,7 @@
 #pragma once
 
-#include <unistd.h>
 #include <sys/syscall.h>
+#include <unistd.h>
 
 #ifndef SYS_gettid
 #error "SYS_gettid unavailable on this system"
@@ -11,6 +11,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "ncclsee/v4/events/context.hpp"
 #include "ncclsee/v4/events/event.hpp"
 
 #include "ncclsee/utils/utils.hpp"

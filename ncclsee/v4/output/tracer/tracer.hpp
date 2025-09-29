@@ -10,7 +10,7 @@ namespace ncclsee::v4::tracer {
 class Tracer {
     std::filesystem::path file_;
 
-    std::mutex mtx_;
+    mutable std::mutex mtx_;
 
     void write_header(FILE *f) const {
         logger::info("Writing tracing data to {}", file_.string());
