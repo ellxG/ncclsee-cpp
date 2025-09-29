@@ -36,6 +36,12 @@ inline auto device_id_str() {
     return id >= 0 ? std::to_string(id) : "unknown";
 }
 
+inline auto comm_hash_to_str(const uint64_t comm_hash) {
+    std::string hash_str(16, '0');
+    std::snprintf(&hash_str[0], hash_str.size() + 1, "%016lx", comm_hash);
+    return hash_str;
+}
+
 inline auto time_point_to_fmt(const time_point_t &time_point,
                               const char *format = "%Y-%m-%d %H:%M:%S")
     -> std::string {

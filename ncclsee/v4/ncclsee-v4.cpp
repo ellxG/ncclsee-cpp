@@ -38,7 +38,8 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
 
     logger::info(
         "Communicator \"{}\" (hash: {}) with {} nodes, {} ranks, rank {}",
-        commName ? commName : "unknown", commHash, nNodes, nranks, rank);
+        commName ? commName : "unknown", utils::comm_hash_to_str(commHash),
+        nNodes, nranks, rank);
 
     static std::once_flag init_flag;
     std::call_once(init_flag, [&]() {
@@ -57,13 +58,17 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
     logger::debug("Proxy operation profiling is enabled: {}",
                   (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
 
-    // ncclsee::v4::cupti::init();
-
     *context = new ncclsee::v4::Context();
     if (!*context) {
         logger::error("Failed to allocate context");
         return ncclSystemError;
     }
+
+    auto ctx = static_cast<ncclsee::v4::Context *>(*context);
+    ctx->comm_name = commName;
+    ctx->comm_hash = commHash;
+    ctx->n_nodes = nNodes;
+    ctx->n_ranks = nranks;
 
     logger::info("Initialized successfully");
 
@@ -77,8 +82,6 @@ ncclResult_t finalize(void *context) {
         std::chrono::duration<double>(end_time - start_time).count();
 
     logger::info("Finalizing after {} seconds", duration);
-
-    // ncclsee::v4::cupti::finalize();
 
     if (context) {
         delete static_cast<ncclsee::v4::Context *>(context);

@@ -20,7 +20,13 @@ namespace ncclsee::v4::tracer::common {
 inline void write(const char *name, const char *category,
                   const EventBase *event, FILE *file,
                   const nlohmann::json &extra_args) {
+    const auto &ctx = event->ctx;
+
     nlohmann::json args = {
+        {"commName", ctx->comm_name ? ctx->comm_name : "unnamed"},
+        {"commHash", utils::comm_hash_to_str(ctx->comm_hash)},
+        {"nRanks", ctx->n_ranks},
+        {"nNodes", ctx->n_nodes},
         {"devId", utils::device_id()},
         {"opId", event->operation_id},
         {"rank", event->rank},

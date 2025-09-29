@@ -79,6 +79,11 @@ struct Context {
     }
 
   public:
+    const char* comm_name;
+    uint64_t comm_hash;
+    int n_nodes;
+    int n_ranks;
+
     EventPool<Group> groups;         // Pool for group events
     EventPool<ProxyCtrl> proxy_ctrl; // Pool for proxy control events
 
