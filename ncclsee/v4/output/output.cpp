@@ -1,25 +1,50 @@
 #include "output.hpp"
 
-#include "printer.hpp"
+#include "ncclsee/utils/utils.hpp"
 
 namespace ncclsee::v4::output {
 
-static std::unique_ptr<Printer> printer_ptr;
+namespace {
+// Default file format: ncclsee_{hostname}_{date}_{device_id}
+static const auto DATE_STR =
+    utils::time_point_to_fmt(time_point_t::clock::now(), "%Y%m%d_%H%M%S");
 
-void write_event(const EventBase *event) {
-    if (not printer_ptr) {
-        const auto json_path =
-            std::filesystem::path(details::NCCLSEE_OUTPUT_PATH) /
-            (details::NCCLSEE_OUTPUT_FILE + ".json");
-        const auto csv_path =
-            std::filesystem::path(details::NCCLSEE_OUTPUT_PATH) /
-            (details::NCCLSEE_OUTPUT_FILE + ".csv");
+static const auto DEFAULT_OUTPUT_FILE =
+    "ncclsee_" + utils::hostname() + "_" + utils::device_id_str();
 
-        printer_ptr =
-            std::make_unique<Printer>(json_path, csv_path, NCCLSEE_OUTPUT_MODE);
+static const auto DEFAULT_OUTPUT_PATH = "./ncclsee_" + DATE_STR;
+
+static constexpr auto NCCLSEE_OUTPUT_FILE_ENV = "NCCLSEE_OUTPUT_FILE";
+static constexpr auto NCCLSEE_OUTPUT_PATH_ENV = "NCCLSEE_OUTPUT_DIR";
+
+static const auto NCCLSEE_OUTPUT_FILE = []() {
+    if (const char *env_file = std::getenv(NCCLSEE_OUTPUT_FILE_ENV);
+        env_file != nullptr) {
+        return std::string(env_file) + "_" + utils::device_id_str();
     }
+    return DEFAULT_OUTPUT_FILE;
+}();
 
-    printer_ptr->write_event(event);
+static const auto NCCLSEE_OUTPUT_PATH = []() {
+    if (const char *env_path = std::getenv(NCCLSEE_OUTPUT_PATH_ENV);
+        env_path != nullptr) {
+        return std::string(env_path);
+    }
+    return DEFAULT_OUTPUT_PATH;
+}();
+
+} // namespace
+
+auto json_file_path(const uint64_t comm_hash) -> std::filesystem::path {
+    return std::filesystem::path(NCCLSEE_OUTPUT_PATH) /
+           ("comm_" + utils::comm_hash_to_str(comm_hash)) /
+           (NCCLSEE_OUTPUT_FILE + ".json");
+}
+
+auto csv_file_path(const uint64_t comm_hash) -> std::filesystem::path {
+    return std::filesystem::path(NCCLSEE_OUTPUT_PATH) /
+           ("comm_" + utils::comm_hash_to_str(comm_hash)) /
+           (NCCLSEE_OUTPUT_FILE + ".csv");
 }
 
 } // namespace ncclsee::v4::output

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <filesystem>
+#include <memory>
+
 #include "ncclsee/v4/output/profiler/profiler.hpp"
 #include "ncclsee/v4/output/tracer/tracer.hpp"
 
@@ -66,19 +69,17 @@ class Printer {
     Printer() = delete;
 
     Printer(std::filesystem::path tracer_output_file,
-            std::filesystem::path profiler_output_file,
-            const OutputMode mode = NCCLSEE_OUTPUT_MODE)
-        : mode_(mode), tracer_output_file_(std::move(tracer_output_file)),
+            std::filesystem::path profiler_output_file)
+        : mode_(NCCLSEE_OUTPUT_MODE),
+          tracer_output_file_(std::move(tracer_output_file)),
           profiler_output_file_(std::move(profiler_output_file)) {}
 
     void write_event(const EventBase *event) {
-        if (NCCLSEE_OUTPUT_MODE == OutputMode::Profiler or
-            NCCLSEE_OUTPUT_MODE == OutputMode::Full) {
+        if (mode_ == OutputMode::Profiler or mode_ == OutputMode::Full) {
             write_event_profiler(event);
         }
 
-        if (NCCLSEE_OUTPUT_MODE == OutputMode::Tracer or
-            NCCLSEE_OUTPUT_MODE == OutputMode::Full) {
+        if (mode_ == OutputMode::Tracer or mode_ == OutputMode::Full) {
             write_event_trace(event);
         }
     }

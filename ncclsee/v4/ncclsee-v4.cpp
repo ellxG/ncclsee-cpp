@@ -2,7 +2,6 @@
 
 #include <chrono>
 #include <iostream>
-#include <mutex>
 
 #include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/utils.hpp"
@@ -58,17 +57,11 @@ ncclResult_t init(void **context, int *eActivationMask, const char *commName,
     logger::debug("Proxy operation profiling is enabled: {}",
                   (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
 
-    *context = new ncclsee::v4::Context();
+    *context = new ncclsee::v4::Context(commName, commHash, nNodes, nranks);
     if (!*context) {
         logger::error("Failed to allocate context");
         return ncclSystemError;
     }
-
-    auto ctx = static_cast<ncclsee::v4::Context *>(*context);
-    ctx->comm_name = commName;
-    ctx->comm_hash = commHash;
-    ctx->n_nodes = nNodes;
-    ctx->n_ranks = nranks;
 
     logger::info("Initialized successfully");
 

@@ -10,6 +10,7 @@ add_library(ncclsee SHARED
     ncclsee/v4/ncclsee-v4.cpp
     ncclsee/v4/events/event.cpp
     ncclsee/v4/output/output.cpp
+    ncclsee/v4/output/profiler/profiler.cpp
     ncclsee/v4/output/tracer/tracer.cpp
     ncclsee/v4/output/tracer/events/collective.cpp
     ncclsee/v4/output/tracer/events/group.cpp

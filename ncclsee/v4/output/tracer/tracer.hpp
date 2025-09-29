@@ -1,6 +1,5 @@
 #pragma once
 
-#include <mutex>
 #include <utility>
 
 #include "ncclsee/v4/events/event.hpp"
@@ -9,8 +8,6 @@ namespace ncclsee::v4::tracer {
 
 class Tracer {
     std::filesystem::path file_;
-
-    mutable std::mutex mtx_;
 
     void write_header(FILE *f) const {
         logger::info("Writing tracing data to {}", file_.string());
@@ -43,7 +40,6 @@ class Tracer {
     ~Tracer() { write_tailer(File(file_).get()); }
 
     void write(const EventBase *event) const {
-        std::lock_guard lock(mtx_);
         write(event, File(file_).get());
     }
 };
