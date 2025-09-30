@@ -19,7 +19,7 @@ struct Key {
     int n_nodes;
     int n_ranks;
     std::string_view operation;
-    std::size_t size;
+    std::size_t count;
     std::string_view datatype;
 
     [[nodiscard]] auto to_str() const {
@@ -34,14 +34,14 @@ struct Key {
         s += ",";
         s += operation;
         s += ",";
-        s += std::to_string(size);
+        s += std::to_string(count);
         s += ",";
         s += datatype;
         return s;
     }
 
     friend bool operator==(const Key &lhs, const Key &rhs) {
-        return lhs.operation == rhs.operation && lhs.size == rhs.size &&
+        return lhs.operation == rhs.operation && lhs.count == rhs.count &&
                lhs.datatype == rhs.datatype;
     }
 };
@@ -92,7 +92,7 @@ class Profiler {
     void add_entry(const P2P *p2p);
 
     static void write_header(FILE *f) {
-        fprintf(f, "CommRanks,CommNodes,CommHash,CommName,Operation,Size,"
+        fprintf(f, "CommRanks,CommNodes,CommHash,CommName,Operation,Count,"
                    "Datatype,#Calls,Seconds\n");
     }
 };

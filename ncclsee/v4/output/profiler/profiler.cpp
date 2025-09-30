@@ -12,7 +12,7 @@ Profiler::~Profiler() {
                 key.n_ranks, key.n_nodes,
                 utils::comm_hash_to_str(key.comm_hash).c_str(),
                 key.comm_name ? key.comm_name : "unnamed", key.operation.data(),
-                key.size, key.datatype.data(), value.n_operations,
+                key.count, key.datatype.data(), value.n_operations,
                 value.seconds);
     }
     logger::info("Profiling data written to {}", file_.string());
