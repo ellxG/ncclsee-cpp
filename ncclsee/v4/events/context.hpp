@@ -62,6 +62,8 @@ struct Context {
 
     static auto event_factory(ncclProfilerEventDescr_v4_t *eDescr, Context *ctx)
         -> EventBase * {
+        logger::trace("Creating event of type {} ({})", eDescr->type,
+                      type_to_str(eDescr->type));
         switch (eDescr->type) {
         case ncclProfileGroup:
             return new Group(*eDescr, ctx);
@@ -83,6 +85,77 @@ struct Context {
             logger::error("Unknown event type: {}", eDescr->type);
             return nullptr;
         }
+    }
+
+    static auto create_group(void *context_ptr, void **eHandle,
+                             ncclProfilerEventDescr_v4_t *eDescr) -> Group & {
+        auto context = static_cast<Context *>(context_ptr);
+        const auto [idx, it, success] =
+            context->groups.emplace(*eDescr, context);
+
+        if (!success) {
+            logger::error("Group start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+
+        auto &event = it->second;
+        *eHandle = &event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event.rank, event.operation_id, event.type);
+
+        return event;
+    }
+
+    static auto create_proxyCtrl(void *context_ptr, void **eHandle,
+                                 ncclProfilerEventDescr_v4_t *eDescr)
+        -> ProxyCtrl & {
+        auto context = static_cast<Context *>(context_ptr);
+
+        const auto [idx, it, success] =
+            context->proxy_ctrl.emplace(*eDescr, context);
+
+        if (!success) {
+            logger::error("Group start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+
+        auto &event = it->second;
+        *eHandle = &event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event.rank, event.operation_id, event.type);
+
+        return event;
+    }
+
+    template <typename EventType>
+    static auto create_event_generic(void *context_ptr, void **eHandle,
+                                     ncclProfilerEventDescr_v4_t *eDescr)
+        -> EventType & {
+        const auto context = static_cast<Context *>(context_ptr);
+
+        const auto parent = static_cast<EventBase *>(eDescr->parentObj);
+
+        auto *event = event_factory(eDescr, context);
+        if (!event) {
+            throw std::runtime_error("Failed to create event of type " +
+                                     std::to_string(eDescr->type));
+        }
+
+        const auto &[it, success] =
+            parent->children.emplace(std::unique_ptr<EventBase>(event));
+
+        if (!success) {
+            logger::error("Event start failed to emplace event of type {}",
+                          eDescr->type);
+        }
+        *eHandle = event;
+
+        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
+                      event->rank, event->operation_id, event->type);
+
+        return *static_cast<EventType *>(event);
     }
 
   public:
@@ -149,70 +222,14 @@ struct Context {
     static auto create_event(void *context_ptr, void **eHandle,
                              ncclProfilerEventDescr_v4_t *eDescr)
         -> EventType & {
-        const auto context = static_cast<Context *>(context_ptr);
-
-        const auto parent = static_cast<EventBase *>(eDescr->parentObj);
-
-        auto *event = event_factory(eDescr, context);
-        if (!event) {
-            throw std::runtime_error("Failed to create event of type " +
-                                     std::to_string(eDescr->type));
+        if constexpr (std::is_same<EventType, Group>::value) {
+            return create_group(context_ptr, eHandle, eDescr);
+        } else if constexpr (std::is_same<EventType, ProxyCtrl>::value) {
+            return create_proxyCtrl(context_ptr, eHandle, eDescr);
+        } else {
+            return create_event_generic<EventType>(context_ptr, eHandle,
+                                                   eDescr);
         }
-
-        const auto &[it, success] =
-            parent->children.emplace(std::unique_ptr<EventBase>(event));
-
-        if (!success) {
-            logger::error("Event start failed to emplace event of type {}",
-                          eDescr->type);
-        }
-        *eHandle = event;
-
-        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
-                      event->rank, event->operation_id, event->type);
-
-        return *static_cast<EventType *>(event);
-    }
-
-    static auto create_group(void *context_ptr, void **eHandle,
-                             ncclProfilerEventDescr_v4_t *eDescr) -> Group & {
-        auto context = static_cast<Context *>(context_ptr);
-        const auto [idx, it, success] =
-            context->groups.emplace(*eDescr, context);
-
-        if (!success) {
-            logger::error("Group start failed to emplace event of type {}",
-                          eDescr->type);
-        }
-
-        auto &event = it->second;
-        *eHandle = &event;
-
-        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
-                      event.rank, event.operation_id, event.type);
-
-        return event;
-    }
-
-    static auto create_proxyCtrl(void *context_ptr, void **eHandle,
-                                 ncclProfilerEventDescr_v4_t *eDescr)
-        -> ProxyCtrl & {
-        auto context = static_cast<Context *>(context_ptr);
-        const auto [idx, it, success] =
-            context->proxy_ctrl.emplace(*eDescr, context);
-
-        if (!success) {
-            logger::error("Group start failed to emplace event of type {}",
-                          eDescr->type);
-        }
-
-        auto &event = it->second;
-        *eHandle = &event;
-
-        logger::trace("Event added to pool (rank: {}, op. id: {}, type: {})",
-                      event.rank, event.operation_id, event.type);
-
-        return event;
     }
 };
 

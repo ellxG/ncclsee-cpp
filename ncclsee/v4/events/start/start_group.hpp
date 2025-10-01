@@ -18,7 +18,7 @@ inline ncclResult_t event_start(void *context, void **eHandle,
         return ncclInvalidUsage;
     }
 
-    const auto &event = Context::create_group(ctx, eHandle, eDescr);
+    const auto &event = Context::create_event<Group>(ctx, eHandle, eDescr);
 
     logger::debug("Event group started (rank: {}, op. id: {}).", event.rank,
                   event.operation_id);
