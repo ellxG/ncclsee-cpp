@@ -24,7 +24,6 @@ ncclProfiler_v4_t ncclProfiler_v4 = {.name = ncclsee::v4::plugin_name,
 namespace ncclsee::v4 {
 static constexpr auto defaultEActivationMask =
     ncclProfileColl | ncclProfileP2p | ncclProfileKernelCh;
-//  | ncclProfileProxyOp | ncclProfileProxyStep
 
 static time_point_t start_time;
 
