@@ -207,6 +207,14 @@ struct KernelCh final : EventBase {
         if (std::cmp_equal(ptimer_stop, 0)) {
             return 0.0; // Event has not stopped yet
         }
+        if (ptimer_stop < ptimer_start) {
+            logger::warn("KernelCh event has invalid ptimer values: start = "
+                         "{}, stop = {}",
+                         ptimer_start, ptimer_stop);
+            // if there is a problem with ptimer values
+            // fallback to CPU timers (imprecise, but better than nothing)
+            return duration();
+        }
         return utils::ptimers_to_secs(ptimer_start, ptimer_stop);
     }
 };
