@@ -1,14 +1,5 @@
 #pragma once
 
-#include <sys/syscall.h>
-#include <unistd.h>
-
-#ifndef SYS_gettid
-#error "SYS_gettid unavailable on this system"
-#endif
-
-#define gettid() ((pid_t)syscall(SYS_gettid))
-
 #include <nlohmann/json.hpp>
 
 #include "ncclsee/v4/events/context.hpp"
@@ -46,8 +37,8 @@ inline void write(const char *name, const char *category,
         {"cat", category},
         {"ph", "b"},
         {"id", event->event_id},
-        {"pid", getpid()},
-        {"tid", gettid()},
+        {"pid", utils::getpid()},
+        {"tid", utils::gettid()},
         {"ts", utils::us_since_epoch(event->effective_start())},
         {"args", args}};
 
@@ -58,8 +49,8 @@ inline void write(const char *name, const char *category,
         {"cat", category},
         {"ph", "e"},
         {"id", event->event_id},
-        {"pid", getpid()},
-        {"tid", gettid()},
+        {"pid", utils::getpid()},
+        {"tid", utils::gettid()},
         {"ts", utils::us_since_epoch(event->effective_stop())}};
 
     fprintf(file, "\t%s,\n", end.dump().c_str());

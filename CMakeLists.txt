@@ -22,6 +22,12 @@ add_library(ncclsee SHARED
     ncclsee/utils/logger.cpp
 )
 
+include(CheckFunctionExists)
+check_function_exists(gettid NCCLSEE_HAVE_GETTID)
+if(NCCLSEE_HAVE_GETTID)
+    target_compile_definitions(ncclsee PRIVATE NCCLSEE_HAVE_GETTID=1)
+endif()
+
 target_include_directories(ncclsee
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/"

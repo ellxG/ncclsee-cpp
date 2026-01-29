@@ -4,6 +4,8 @@
 
 #include "ncclsee/utils/utils.hpp"
 
+#include <unistd.h>
+
 namespace ncclsee {
 
 const int ncclsee_init_logger = []() {
@@ -15,9 +17,10 @@ const int ncclsee_init_logger = []() {
     const auto device_id = utils::device_id_str();
     const auto hostname = utils::hostname();
 
-    logger::set_pattern(logger::fmt_lib::format(
-        "%^[%Y-%m-%d %H:%M:%S.%e] [host: {}] [device: {}] [NCCLSEE]%$ %v",
-        hostname, device_id));
+    logger::set_pattern(
+        logger::fmt_lib::format("%^[%Y-%m-%d %H:%M:%S.%e] [host: {}] [PID/TID: "
+                                "{}/{}] [device: {}] [NCCLSEE]%$ %v",
+                                hostname, utils::getpid(), utils::gettid(), device_id));
 
     // Load environment variable for log level
     logger::cfg::load_env_levels("NCCLSEE_LOG_LEVEL");

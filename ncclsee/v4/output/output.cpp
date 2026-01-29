@@ -10,7 +10,8 @@ static const auto DATE_STR =
     utils::time_point_to_fmt(time_point_t::clock::now(), "%Y%m%d_%H%M%S");
 
 static const auto DEFAULT_OUTPUT_FILE =
-    "ncclsee_" + utils::hostname() + "_" + utils::device_id_str();
+    "ncclsee_" + utils::hostname() + "_" + std::to_string(utils::getpid()) +
+    "_" + std::to_string(utils::gettid()) + "_" + utils::device_id_str();
 
 static const auto DEFAULT_OUTPUT_PATH = "./ncclsee_" + DATE_STR;
 
@@ -20,7 +21,9 @@ static constexpr auto NCCLSEE_OUTPUT_PATH_ENV = "NCCLSEE_OUTPUT_DIR";
 static const auto NCCLSEE_OUTPUT_FILE = []() {
     if (const char *env_file = std::getenv(NCCLSEE_OUTPUT_FILE_ENV);
         env_file != nullptr) {
-        return std::string(env_file) + "_" + utils::device_id_str();
+        return std::string(env_file) + "_" + std::to_string(utils::getpid()) +
+               "_" + std::to_string(utils::gettid()) + "_" +
+               utils::device_id_str();
     }
     return DEFAULT_OUTPUT_FILE;
 }();

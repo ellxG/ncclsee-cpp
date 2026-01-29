@@ -1,5 +1,6 @@
 #pragma once
 
+#include <sys/syscall.h>
 #include <unistd.h>
 
 #include <cstring>
@@ -21,6 +22,16 @@ inline auto hostname() {
         hostname[sizeof(hostname) - 1] = '\0';
     }
     return std::string(hostname);
+}
+
+inline auto getpid() { return ::getpid(); }
+
+inline auto gettid() {
+#ifdef NCCLSEE_HAVE_GETTID
+    return ::gettid();
+#else
+    return static_cast<pid_t>(syscall(SYS_gettid));
+#endif
 }
 
 inline auto device_id() {
