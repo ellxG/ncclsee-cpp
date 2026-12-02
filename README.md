@@ -24,6 +24,7 @@ NCCLSEE_LOG_LEVEL=trace NCCLSEE_MODE=profiler NCCL_PROFILER_PLUGIN=~/NCCL/ncclse
 
 The most important environment variables of `NCCLSEE` are:
 - `NCCLSEE_MODE`: Profiling mode. `[profiler, tracer, full]` (default: `profiler`)
+- `NCCLSEE_TRACING_VERBOSITY`: Tracer verbosity level. `[minimal, moderate, verbose]` (default: `moderate`)
 - `NCCLSEE_LOG_LEVEL`: Logging level. `[trace, debug, info, warn, err, critical]` (default: `err`)
 - `NCCLSEE_OUTPUT_DIR`: Directory to save profiling results (default: current directory).
 - `NCCLSEE_OUTPUT_FILE`: Output file name (default: `ncclsee_<hostname>_<device_id>.[json|csv]`).
