@@ -7,7 +7,7 @@ struct Collective final : EventBase {
   using EventBase::EventBase;
 
   [[nodiscard]] auto is_complete() const -> bool override;
-  [[nodiscard]] auto runtime() const -> double override;
+  [[nodiscard]] auto runtime() const -> uint64_t override;
 };
 
 } // ncclsee::core

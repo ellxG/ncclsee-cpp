@@ -54,13 +54,11 @@ struct KeyHash {
 
 struct Value {
   size_t n_operations = 0;
-  double seconds = 0.0;
-  double seconds_squared = 0.0;
+  uint64_t seconds = 0;
 
   auto operator+=(const Value& rhs) -> Value& {
     n_operations += rhs.n_operations;
     seconds += rhs.seconds;
-    seconds_squared += rhs.seconds_squared;
     return *this;
   }
 
@@ -74,12 +72,12 @@ class Profiler {
   std::filesystem::path file_;
 
   std::unordered_map<const Key, Value, KeyHash> table_;
-  MetaInfo info_;
+  Metadata info_;
 
 public:
   Profiler() = delete;
 
-  explicit Profiler(std::filesystem::path file, MetaInfo info)
+  explicit Profiler(std::filesystem::path file, Metadata info)
   : file_(std::move(file)),
     info_(info) {}
 
@@ -95,7 +93,7 @@ public:
 
   static void write_header(FILE* f) {
     fprintf(f, "CommRanks,CommNodes,CommHash,CommName,Operation,Count,"
-               "Datatype,#Calls,Seconds,Variance\n");
+               "Datatype,#Calls,Seconds\n");
   }
 };
 

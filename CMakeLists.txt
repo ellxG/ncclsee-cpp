@@ -14,7 +14,7 @@ add_library(ncclsee SHARED
         ncclsee/core/output/tracer/events/collective.cpp
         ncclsee/core/output/tracer/events/group.cpp
         ncclsee/core/output/tracer/events/kernelCh.cpp
-        ncclsee/core/output/tracer/events/kernelPhase.cpp
+        ncclsee/v7/output/tracer/events/kernelPhase.cpp
         ncclsee/core/output/tracer/events/p2p.cpp
         ncclsee/core/output/tracer/events/proxyCtrl.cpp
         ncclsee/core/output/tracer/events/proxyOp.cpp
@@ -38,13 +38,13 @@ add_library(ncclsee SHARED
         ncclsee/core/event_types/kernel_ch/kernel_ch.hpp
         ncclsee/core/event_types/kernel_ch/kernel_ch_start.hpp
         ncclsee/core/event_types/kernel_ch/kernel_ch_stop.hpp
-        ncclsee/core/event_types/kernel_phase/kernel_phase.hpp
-        ncclsee/core/event_types/kernel_phase/kernel_phase_start.hpp
-        ncclsee/core/event_types/kernel_phase/kernel_phase_stop.hpp
+        ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp
+        ncclsee/v7/event_types/kernel_phase/kernel_phase_start.hpp
+        ncclsee/v7/event_types/kernel_phase/kernel_phase_stop.hpp
         ncclsee/core/event_types/p2p/p2p.hpp
         ncclsee/core/event_types/p2p/p2p_start.hpp
         ncclsee/core/event_types/p2p/p2p_stop.hpp
-        ncclsee/core/event_types/kernel_phase/kernel_phase_record.hpp
+        ncclsee/v7/event_types/kernel_phase/kernel_phase_record.hpp
         ncclsee/core/event_types/kernel_ch/kernel_ch_record.hpp
         ncclsee/core/event_types/event_registry.hpp
         ncclsee/core/event_types/event_factory.hpp
@@ -58,6 +58,9 @@ add_library(ncclsee SHARED
         ncclsee/core/event_types/ce_coll/ce_coll_start.hpp
         ncclsee/core/event_types/ce_coll/ce_coll_stop.hpp
         ncclsee/core/event_types/ce_coll/ce_coll.cpp
+        ncclsee/v7/context.hpp
+        ncclsee/v7/output/tracer/tracer.hpp
+        ncclsee/v7/output/tracer/tracer.cpp
 )
 
 set(NCCL_PROFILER_VERSION "7" CACHE STRING "NCCL profiler API version")
@@ -84,7 +87,7 @@ target_include_directories(ncclsee
 )
 
 # log level
-set(NCCLSEE_LOG_LEVEL "ERROR" CACHE STRING
+set(NCCLSEE_LOG_LEVEL "WARN" CACHE STRING
         "Compile-time log level (TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, OFF)")
 set_property(CACHE NCCLSEE_LOG_LEVEL PROPERTY STRINGS
         TRACE DEBUG INFO WARN ERROR CRITICAL OFF)

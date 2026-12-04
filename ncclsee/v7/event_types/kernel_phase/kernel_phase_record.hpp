@@ -5,14 +5,14 @@
 #include "ncclsee/utils/logger.hpp"
 
 #include "ncclsee/core/event_types/base/event_base.hpp"
-#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
+#include "ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp"
 
-namespace ncclsee::core::kernel_phase {
+namespace ncclsee::v7::kernel_phase {
 inline ncclResult_t event_record(void* eHandle, const ncclProfilerEventState_t eState,
                                  const EventStateArgs_t* eStateArgs) {
   NCCLSEE_LOG_DEBUG("Event record for kernel_phase with state {}", static_cast<int>(eState));
 
-  auto* event = static_cast<EventBase*>(eHandle);
+  auto* event = static_cast<core::EventBase*>(eHandle);
 
   switch (eState) {
     case ncclProfilerKernelPhaseStop: {

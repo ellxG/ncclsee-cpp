@@ -3,16 +3,16 @@
 #include <nccl/profiler.h>
 
 #include "ncclsee/utils/logger.hpp"
-#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
+#include "ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp"
 
 
-namespace ncclsee::core::kernel_phase {
+namespace ncclsee::v7::kernel_phase {
 inline ncclResult_t event_stop(void* eHandle) {
   NCCLSEE_LOG_DEBUG("Event stop for kernel Phase");
 
   auto* event = static_cast<KernelPhase*>(eHandle);
 
-  event->watch.stop();
+  event->watch.set_stop();
 
   NCCLSEE_LOG_DEBUG("Event kernel stopped (rank: {}, op. id: {}, channel ID: {}). "
                 "Duration: {} seconds",

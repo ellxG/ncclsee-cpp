@@ -1,7 +1,8 @@
-#include "ncclsee/core/output/tracer/tracer.hpp"
-#include "ncclsee/core/output/tracer/events/common.hpp"
 
-namespace ncclsee::core::tracer {
+#include "ncclsee/core/output/tracer/events/common.hpp"
+#include "ncclsee/v7/output/tracer/tracer.hpp"
+
+namespace ncclsee::v7::tracer {
 namespace {
 
 const char* phaseToString(const int kernelPhase) {
@@ -41,7 +42,7 @@ void Tracer::write(const KernelPhase* event, FILE* file) const {
   // Adjacent kernelPhases have the exact same end/start time.
   // Offset by -1/0/+1 us after dividing for better viewer compatibility (e.g., PerfettoUI).
   const int64_t start_us =
-      static_cast<int64_t>(align_clock_times(event->effective_start()) / 1000) +
+      static_cast<int64_t>(align_to_system_clock(event->effective_start()) / 1000ULL) +
       phaseOffsetUs(event->kernelPhase.phaseId);
 
   const nlohmann::json phase_trace = {
@@ -49,13 +50,13 @@ void Tracer::write(const KernelPhase* event, FILE* file) const {
     {"cat", "KERNEL_PHASE"},
     {"ph", "X"},
     {"ts", start_us},
-    {"dur", event->runtime_ns() / 1000},
+    {"dur", event->runtime_ns() / 1000ULL},
     {"pid", utils::getpid()},
-    {"tid", utils::gettid() * 1000 + (event->kernelPhase.channelId * 2) + 1},
+    {"tid", utils::gettid() * 100 + (event->kernelPhase.channelId * 2) + 1},
     {"args", std::move(args)},
 };
 
   fprintf(file, "\t%s,\n", phase_trace.dump().c_str());
 }
 
-}  // namespace ncclsee::core::tracer
+}  // namespace ncclsee::v7::tracer

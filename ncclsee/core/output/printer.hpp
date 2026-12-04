@@ -6,6 +6,8 @@
 #include "ncclsee/core/output/tracer/tracer.hpp"
 #include "ncclsee/core/output/profiler/profiler.hpp"
 #include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/version.hpp"
+#include "ncclsee/core/output/printer_version.hpp"
 
 namespace ncclsee::core::output {
 
@@ -46,10 +48,10 @@ static const auto NCCLSEE_OUTPUT_MODE = []() {
 class Printer {
   const OutputMode mode_ = NCCLSEE_DEFAULT_OUTPUT_MODE;
 
-  MetaInfo info_;
+  Metadata info;
 
-  std::unique_ptr<tracer::Tracer> tracer_;
-  std::unique_ptr<profiler::Profiler> profiler_{};
+  std::unique_ptr<version::tracer::Tracer> tracer_;
+  std::unique_ptr<version::profiler::Profiler> profiler_;
 
   std::filesystem::path tracer_output_file_;
   std::filesystem::path profiler_output_file_;
@@ -60,11 +62,11 @@ class Printer {
 public:
   Printer() = delete;
 
-  Printer(std::filesystem::path tracer_output_file, std::filesystem::path profiler_output_file, MetaInfo info)
+  Printer(Metadata info, std::filesystem::path tracer_output_file, std::filesystem::path profiler_output_file)
       : mode_(NCCLSEE_OUTPUT_MODE),
+        info(info),
         tracer_output_file_(std::move(tracer_output_file)),
-        profiler_output_file_(std::move(profiler_output_file)),
-        info_(info) {}
+        profiler_output_file_(std::move(profiler_output_file)){}
 
   void write_event(const EventBase* event) {
     if (mode_ == OutputMode::Profiler or mode_ == OutputMode::Full) {

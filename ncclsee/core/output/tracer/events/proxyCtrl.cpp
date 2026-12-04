@@ -9,7 +9,7 @@ void Tracer::write(const ProxyCtrl *event, FILE *file) const {
       event,
       file,
     {},
-    utils::gettid() * 1000);
+    utils::gettid() * 100);
 }
 
 } // namespace ncclsee::core::tracer

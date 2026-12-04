@@ -64,29 +64,30 @@ struct EventBase : EventDescr_t {
 
   virtual ~EventBase() = default;
 
-  [[nodiscard]] virtual auto effective_start() const -> time_point_t { return watch.start_time; }
+  [[nodiscard]] virtual auto effective_start() const -> uint64_t { return watch.get_stop(); }
 
-  [[nodiscard]] virtual auto effective_stop() const -> time_point_t {
-    auto impl_stop = watch.stop_time;
+  [[nodiscard]] virtual auto effective_stop() const -> uint64_t {
+    auto impl_stop = watch.get_stop();
     for (const auto& child : children) {
       impl_stop = std::max(impl_stop, child->effective_stop());
     }
     return impl_stop;
   }
 
-  [[nodiscard]] double duration() const {
-    return watch.duration();
+  [[nodiscard]] uint64_t duration_ns() const {
+    return watch.duration_ns();
   }
 
-  [[nodiscard]] virtual double runtime() const {
-    const auto rt_start = effective_start();
-    const auto rt_stop = effective_stop();
+  [[nodiscard]] uint64_t duration_us_trunc() const noexcept {
+    return duration_ns() / 1000ULL;
+  }
 
-    return std::chrono::duration<double>(rt_stop - rt_start).count();
+  [[nodiscard]] virtual uint64_t runtime() const {
+    return effective_stop() - effective_start();
   }
 
   [[nodiscard]] virtual auto is_complete() const -> bool {
-    auto complete = effective_stop() != time_point_t();
+    auto complete = watch.is_stopped();
     for (const auto& child : children) {
       complete = complete && child->is_complete();
     }
@@ -96,7 +97,7 @@ struct EventBase : EventDescr_t {
   void report(const int level = 0) const {
     const auto children_accumulated_time =
         std::accumulate(children.begin(), children.end(), 0.0,
-                        [](const auto sum, const auto& child) { return sum + child->duration(); });
+                        [](const auto sum, const auto& child) { return sum + child->duration_ns(); });
 
     auto tabs = std::string(level * 2, ' ');
     NCCLSEE_LOG_TRACE("{}{} (rank: {}, op. id: {}, children: {}). Duration: {} s. "

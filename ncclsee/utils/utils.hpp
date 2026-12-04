@@ -78,9 +78,9 @@ inline auto us_since_epoch(const time_point_system_t& time_point) -> uint64_t {
   return since_epoch<std::chrono::microseconds>(time_point);
 }
 
-inline auto ptimers_to_secs(const uint64_t& begin, const uint64_t& end) -> double {
+inline auto ptimer_to_secs(const uint64_t& time) -> double {
   // 1 tick = 1 ns
-  return static_cast<double>(end - begin) / 1e9; // Convert to seconds
+  return static_cast<double>(time) / 1e9; // Convert to seconds
 }
 
 } // namespace ncclsee::utils

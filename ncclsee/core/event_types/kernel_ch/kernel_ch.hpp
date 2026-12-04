@@ -15,20 +15,20 @@ struct KernelCh final : EventBase {
   KernelCh(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref, Stopwatch watch)
       : EventBase(descr, event_id, global_id_ref, watch), ptimer_start(descr.kernelCh.pTimer), ptimer_stop(0) {}
 
-  [[nodiscard]] auto effective_start() const -> time_point_t override {
+  [[nodiscard]] auto effective_start() const -> uint64_t override {
     // Kernel start time is based on a GPU timer (pTimer), which has an
     // offset from the CPU clock. We would need to adjust the start time
     // accordingly (very hard with us precision).
     // Therefore, we simply assume the start time to be the parent's finish
     // time (as the parent finishes when the kernel is queued).
-    return static_cast<EventBase*>(parentObj)->watch.stop_time;
+    return static_cast<EventBase*>(parentObj)->watch.get_stop();
   }
 
-  [[nodiscard]] auto effective_stop() const -> time_point_t override {
-    return effective_start() + std::chrono::nanoseconds(ptimer_stop - ptimer_start);
+  [[nodiscard]] auto effective_stop() const -> uint64_t override {
+    return effective_start() + ptimer_stop - ptimer_start;
   }
 
-  [[nodiscard]] double runtime() const override {
+  [[nodiscard]] uint64_t runtime() const override {
     if (std::cmp_equal(ptimer_stop, 0)) {
       return 0.0; // Event has not stopped yet
     }
@@ -38,9 +38,9 @@ struct KernelCh final : EventBase {
                    ptimer_start, ptimer_stop);
       // if there is a problem with ptimer values
       // fallback to CPU timers (imprecise, but better than nothing)
-      return duration();
+      return duration_ns();
     }
-    return utils::ptimers_to_secs(ptimer_start, ptimer_stop);
+    return ptimer_stop - ptimer_start;
   }
 };
 } // namespace ncclsee::core

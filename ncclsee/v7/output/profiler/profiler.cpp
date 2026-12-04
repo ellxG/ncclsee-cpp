@@ -2,7 +2,7 @@
 
 namespace ncclsee::v7::profiler {
 
-void Profiler::add_entry(const core::EventBase* event) {
+void Profiler::add_entry(const core::EventBase* event) const {
   switch (event->type) {
     case ncclProfileGroup:
       add_entry(dynamic_cast<const core::Group*>(event));

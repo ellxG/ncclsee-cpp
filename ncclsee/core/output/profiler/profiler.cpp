@@ -10,13 +10,11 @@ Profiler::~Profiler() {
   write_header(file.get());
 
   for (const auto& [key, value] : table_) {
-    const double mean = value.seconds / value.n_operations;
-    const double mean_of_squares = value.seconds_squared / value.n_operations;
-    fprintf(file.get(), "%d,%d,%s,%s,%s,%zu,%s,%zu,%.6f,%.6f\n", //
+    fprintf(file.get(), "%d,%d,%s,%s,%s,%zu,%s,%zu,%.6f\n", //
             key.n_ranks, key.n_nodes, utils::comm_hash_to_str(key.commId).c_str(),
             key.comm_name ? key.comm_name : "unnamed", key.operation.data(), key.count,
-            key.datatype.data(), value.n_operations, value.seconds,
-            mean_of_squares - (mean * mean));
+            key.datatype.data(), value.n_operations,
+            static_cast<double>(value.seconds) * 1e-9);
   }
   NCCLSEE_LOG_INFO("Profiling data written to {}", file_.string());
 }
@@ -40,8 +38,7 @@ void Profiler::add_entry(const Collective* coll) {
       .datatype = coll->coll.datatype},
             Value{
       .n_operations = 1,
-      .seconds = coll->runtime(),
-      .seconds_squared = coll->runtime() * coll->runtime()}
+      .seconds = coll->runtime()}
   );
 }
 
@@ -56,8 +53,7 @@ void Profiler::add_entry(const P2P* p2p) {
       .datatype = p2p->p2p.datatype},
             Value{
       .n_operations = 1,
-      .seconds = p2p->runtime(),
-      .seconds_squared = p2p->runtime() * p2p->runtime()}
+      .seconds = p2p->runtime() }
   );
 }
 
@@ -92,8 +88,7 @@ void Profiler::add_entry(const CeCollective* ce_coll) {
       .datatype = ce_coll->ceColl.datatype},
             Value{
       .n_operations = 1,
-      .seconds = ce_coll->runtime(),
-      .seconds_squared = ce_coll->runtime() * ce_coll->runtime()}
+      .seconds = ce_coll->runtime()}
   );
 }
 

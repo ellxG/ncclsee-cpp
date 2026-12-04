@@ -11,7 +11,7 @@ inline ncclResult_t event_stop(void* eHandle) {
 
   auto* event = static_cast<KernelCh*>(eHandle);
 
-  event->watch.stop();
+  event->watch.set_stop();
 
   NCCLSEE_LOG_DEBUG("Event kernel stopped (rank: {}, op. id: {}, channel ID: {}). "
                 "Duration: {} seconds",

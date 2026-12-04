@@ -1,10 +1,11 @@
 #pragma once
 
 #include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
 #include "ncclsee/core/version.hpp"
 
-namespace ncclsee::core {
-struct KernelPhase final : EventBase {
+namespace ncclsee::v7 {
+struct KernelPhase final : core::EventBase {
   KernelPhase() = delete;
 
   // 1 ptimer cycle = 1 ns
@@ -12,25 +13,25 @@ struct KernelPhase final : EventBase {
   uint64_t ptimer_stop;
   uint8_t phaseId;
 
-  KernelPhase(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref, Stopwatch watch)
+  KernelPhase(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref,
+              core::Stopwatch watch)
       : EventBase(descr, event_id, global_id_ref, watch), ptimer_start(descr.kernelPhase.pTimer), ptimer_stop(0),
         phaseId(descr.kernelPhase.phaseId) {}
 
-  [[nodiscard]] auto effective_start() const -> time_point_t override {
+  [[nodiscard]] auto effective_start() const -> uint64_t override {
     if (phaseId == 0) { // first Phase takes same start as parent KernelCh
-      return static_cast<KernelCh*>(parentObj)->effective_start();
+      return static_cast<core::KernelCh*>(parentObj)->effective_start();
     }
     // other phase take parent KernelCh start + GPU time diff
-    return static_cast<KernelCh*>(parentObj)->effective_start() +
-           std::chrono::nanoseconds(
-               this->ptimer_start - static_cast<KernelCh*>(parentObj)->ptimer_start);
+    return static_cast<core::KernelCh*>(parentObj)->effective_start() +
+           ptimer_start - static_cast<core::KernelCh*>(parentObj)->ptimer_start;
   }
 
-  [[nodiscard]] auto effective_stop() const -> time_point_t override {
-    return effective_start() + std::chrono::nanoseconds(ptimer_stop - ptimer_start);
+  [[nodiscard]] auto effective_stop() const -> uint64_t override {
+    return effective_start() + ptimer_stop - ptimer_start;
   }
 
-  [[nodiscard]] double runtime() const override {
+  [[nodiscard]] uint64_t runtime() const override {
     if (std::cmp_equal(ptimer_stop, 0)) {
       return 0.0; // Event has not stopped yet
     }
@@ -41,7 +42,7 @@ struct KernelPhase final : EventBase {
       // TODO: CPU timers dont really make sense here (?)
       return 0.0;
     }
-    return utils::ptimers_to_secs(ptimer_start, ptimer_stop);
+    return ptimer_stop - ptimer_start;
   }
 
   [[nodiscard]] auto runtime_ns() const -> uint64_t { return ptimer_stop - ptimer_start; }

@@ -26,9 +26,6 @@ void Tracer::write(const EventBase* event, FILE* file) const {
     case ncclProfileKernelCh:
       write(dynamic_cast<const KernelCh*>(event), file);
       break;
-    case ncclProfileKernelPhase:
-      write(dynamic_cast<const KernelPhase*>(event), file);
-      break;
     default:
       NCCLSEE_LOG_WARN("Event type {} not recognized or not implemented yet", event->type);
   }

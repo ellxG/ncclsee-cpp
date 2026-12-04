@@ -15,7 +15,7 @@ inline ncclResult_t event_stop_proxyOp(void* eHandle) {
 
   auto* event = static_cast<ProxyOp*>(eHandle);
 
-  event->watch.stop(); // Set the stop time
+  event->watch.set_stop(); // Set the stop time
 
   NCCLSEE_LOG_DEBUG("Event proxyOp stopped (rank: {}, op. id: {}, pid: {}, children: {}). "
                 "Duration: {} seconds",
@@ -32,7 +32,7 @@ inline ncclResult_t event_stop_proxyStep(void* eHandle) {
 
   auto* event = static_cast<ProxyStep*>(eHandle);
 
-  event->watch.stop(); // Set the stop time
+  event->watch.set_stop(); // Set the stop time
 
   NCCLSEE_LOG_DEBUG("Event proxyStep stopped (rank: {}, op. id: {}, step: {}, "
                 "children: {}). "
@@ -50,7 +50,7 @@ inline ncclResult_t event_stop_proxyCtrl(void* eHandle) {
 
   auto* event = static_cast<ProxyCtrl*>(eHandle);
 
-  event->watch.stop(); // Set the stop time
+  event->watch.set_stop(); // Set the stop time
 
   NCCLSEE_LOG_DEBUG("Event proxyCtrl stopped (rank: {}, op. id: {}). Duration: {} seconds", event->rank,
                 event->global_id, event->duration());

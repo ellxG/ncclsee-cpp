@@ -15,13 +15,12 @@
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
-#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_op.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_step.hpp"
 
 namespace ncclsee::core {
 struct Context {
-  MetaInfo info;
+  Metadata info;
   output::Printer printer;
 
   std::atomic<id_t> next_op_id{0}; // Next operation ID to assign
@@ -35,27 +34,25 @@ struct Context {
 
   // Factories allocate heap
   EventFactory<KernelCh> kernelChFactory;  //TODO do atomics even make sense for KernelCH?
-  EventFactory<KernelPhase> kernelPhaseFactory;
   EventFactory<ProxyStep> proxyStepFactory;
   EventFactory<ProxyOp> proxyOpFactory;
 
   //TODO: Net events
 
-  Context(MetaInfo info)
-      : info(info),
-        printer(output::json_file_path_ID(info.commId),
-                     output::csv_file_path_ID(info.commId),
-                     info),
-        groupFactory(next_op_id, printer),
-        collFactory(next_op_id, printer),
-        p2pFactory(next_op_id, printer),
-        proxyCtrlFactory(next_op_id, printer),
-        CeCollFactory(next_op_id, printer),
+  Context(Metadata info)
+  : info(info),
+    printer(info,
+            output::json_file_path_ID(info.commId),
+            output::csv_file_path_ID(info.commId)),
+    groupFactory(next_op_id, printer),
+    collFactory(next_op_id, printer),
+    p2pFactory(next_op_id, printer),
+    proxyCtrlFactory(next_op_id, printer),
+    CeCollFactory(next_op_id, printer),
 
-        kernelChFactory(next_op_id),
-        kernelPhaseFactory(next_op_id),
-        proxyStepFactory(next_op_id),
-        proxyOpFactory(next_op_id)
+    kernelChFactory(next_op_id),
+    proxyStepFactory(next_op_id),
+    proxyOpFactory(next_op_id)
  {}
 
   auto next_operation_id() { return next_op_id.fetch_add(1, std::memory_order_relaxed); }

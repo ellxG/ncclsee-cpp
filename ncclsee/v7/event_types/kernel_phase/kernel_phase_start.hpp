@@ -5,11 +5,12 @@
 #include "ncclsee/utils/logger.hpp"
 
 #include "../../context.hpp"
-#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
+#include "ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp"
 
-namespace ncclsee::core::kernel_phase {
+namespace ncclsee::v7::kernel_phase {
 inline ncclResult_t event_start(void* context, void** eHandle,
-                                EventDescr_t* eDescr, Stopwatch watch) {
+                                EventDescr_t* eDescr,
+                                core::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for kernel phase");
 
   auto* ctx = static_cast<Context*>(context);

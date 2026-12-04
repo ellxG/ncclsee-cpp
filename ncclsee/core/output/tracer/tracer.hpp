@@ -10,7 +10,6 @@
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
-#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 #include "ncclsee/core/event_types/p2p/p2p.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_op.hpp"
@@ -51,12 +50,12 @@ class Tracer {
   const TracerVerbosity verbosity_;
   std::filesystem::path file_;
 
-  MetaInfo info_;
+  Metadata info_;
 
   const time_point_system_t system_time_sync;
   const time_point_t steady_time_sync;
 
-  const uint64_t epoch_time;
+  uint64_t clock_diff_system_steady;
 
   void write_header(FILE* f) const {
     NCCLSEE_LOG_INFO("Writing tracing data to {}", file_.string());
@@ -71,10 +70,10 @@ class Tracer {
     NCCLSEE_LOG_INFO("Tracing data written to {}", file_.string());
   }
 
-  [[nodiscard]] uint64_t align_clock_times(const time_point_t time_point) const {
-    const auto diff_ns =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(time_point - steady_time_sync).count();
-    return static_cast<uint64_t>(static_cast<int64_t>(epoch_time) + diff_ns);
+
+public:
+  [[nodiscard]] uint64_t align_to_system_clock(const uint64_t steady_time) const {
+    return clock_diff_system_steady + steady_time;
   }
 
   void write_common(const char* name, const char* category, const EventBase* event, FILE* file,
@@ -88,18 +87,28 @@ class Tracer {
   void write(const ProxyStep* event, FILE* file) const;
   void write(const ProxyCtrl* event, FILE* file) const;
   void write(const KernelCh* event, FILE* file) const;
-  void write(const KernelPhase* event, FILE* file) const;
 
-public:
   Tracer() = delete;
 
-  explicit Tracer(std::filesystem::path file, MetaInfo info_)
+  explicit Tracer(std::filesystem::path file, Metadata info_)
       : verbosity_(GET_NCCLSEE_TRACING_VERBOSITY),
         file_(std::move(file)),
         info_(info_),
         system_time_sync(std::chrono::system_clock::now()),
-        steady_time_sync(std::chrono::steady_clock::now()),
-        epoch_time(utils::ns_since_epoch(system_time_sync)) {
+        steady_time_sync(std::chrono::steady_clock::now())
+  {
+    const auto sys_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                          system_time_sync.time_since_epoch())
+                          .count();
+    const auto steady_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                               steady_time_sync.time_since_epoch())
+                               .count();
+    [[unlikely]] if (sys_ns < steady_ns) {
+      NCCLSEE_LOG_WARN("CLOCKS ARE NOT ALIGNED. comm ID: {}", info_.commId);
+      clock_diff_system_steady = 0;
+    } else {
+      clock_diff_system_steady = static_cast<uint64_t>(sys_ns - steady_ns);
+    }
     write_header(File(file_).get());
   }
 

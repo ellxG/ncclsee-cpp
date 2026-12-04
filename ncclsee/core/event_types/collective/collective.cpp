@@ -22,14 +22,14 @@ auto Collective::is_complete() const -> bool {
   return n_kernels_finished >= coll.nChannels;
 }
 
-auto Collective::runtime() const -> double {
+auto Collective::runtime() const -> uint64_t {
   if (not is_complete()) {
     return 0.0;
   }
 
   // For collective operations, the runtime is defined as the time to
   // launch the kernels plus the time taken by the kernels to execute.
-  const auto rt_coll = std::chrono::duration<double>(this->watch.stop_time - watch.start_time).count();
+  const auto rt_coll = watch.get_stop() - watch.get_start();
 
   auto min_kernel_start = std::numeric_limits<uint64_t>::max();
   auto max_kernel_end = std::numeric_limits<uint64_t>::min();
@@ -50,7 +50,7 @@ auto Collective::runtime() const -> double {
     return rt_coll;
   }
 
-  const auto rt_kernels = utils::ptimers_to_secs(min_kernel_start, max_kernel_end);
+  const auto rt_kernels = max_kernel_end - min_kernel_start;
 
   return rt_coll + rt_kernels;
 }

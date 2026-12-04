@@ -10,7 +10,7 @@ void Tracer::write(const Group *event, FILE *file) const {
       event,
       file,
       {},
-      utils::gettid() * 1000);
+      utils::gettid() * 100);
 
     for (const auto &child : event->children) {
         write(child.get(), file);

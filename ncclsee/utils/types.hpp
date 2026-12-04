@@ -48,7 +48,7 @@ public:
   [[nodiscard]] auto get() const -> FILE* { return file_.get(); }
 };
 
-struct MetaInfo {
+struct Metadata {
   const char* comm_name = nullptr;
   uint64_t commId = 0;
   int n_nodes = 0;

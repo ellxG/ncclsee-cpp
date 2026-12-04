@@ -29,10 +29,10 @@ namespace ncclsee::core::tracer {
       const nlohmann::json standard_args = {
         {"opId", event->global_id},
         {"rank", event->rank},
-        {"start_us_raw", align_clock_times(event->watch.start_time)},
-        {"stop_us_raw", align_clock_times(event->watch.stop_time)},
-        {"eventDur_us", event->duration() * 1e6},
-        {"runtime_us", event->runtime() * 1e6}};
+        {"start_us_raw", align_to_system_clock(event->watch.get_start())},
+        {"stop_us_raw", align_to_system_clock(event->watch.get_stop())},
+        {"eventDur_us", event->duration_us_trunc()},
+        {"runtime_us", event->runtime() / 1000ULL}};
       args.merge_patch(standard_args);
     }
 
@@ -48,7 +48,7 @@ namespace ncclsee::core::tracer {
         {"id", event->event_id},
         {"pid", utils::getpid()},
         {"tid", tid_adjusted},
-        {"ts", align_clock_times(event->effective_start()) / 1000},
+        {"ts", align_to_system_clock(event->effective_start()) / 1000ULL},
         {"args", args}};
 
     fprintf(file, "\t%s,\n", begin.dump().c_str());
@@ -60,7 +60,7 @@ namespace ncclsee::core::tracer {
         {"id", event->event_id},
         {"pid", utils::getpid()},
         {"tid", tid_adjusted},
-        {"ts", align_clock_times(event->effective_stop()) / 1000}};
+        {"ts", align_to_system_clock(event->effective_stop()) / 1000ULL}};
 
     fprintf(file, "\t%s,\n", end.dump().c_str());
 }

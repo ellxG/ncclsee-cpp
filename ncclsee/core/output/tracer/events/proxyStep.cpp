@@ -11,7 +11,7 @@ void Tracer::write(const ProxyStep *event, FILE *file) const {
       event,
       file,
       args,
-      utils::gettid() * 1000);
+      utils::gettid() * 100);
 
     for (const auto &child : event->children) {
         write(child.get(), file);
