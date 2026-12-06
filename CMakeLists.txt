@@ -5,9 +5,14 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# API version
+set(NCCL_PROFILER_VERSION "7" CACHE STRING "NCCL profiler API version")
+if("${NCCL_PROFILER_VERSION}" STREQUAL "")
+    set(NCCL_PROFILER_VERSION "7")
+endif()
+
 add_library(ncclsee SHARED
         ncclsee/ncclsee.cpp
-        ncclsee/v8/ncclsee-v8.cpp
         ncclsee/core/output/output.cpp
         ncclsee/core/output/profiler/profiler.cpp
         ncclsee/core/output/tracer/tracer.cpp
@@ -24,11 +29,9 @@ add_library(ncclsee SHARED
         ncclsee/v7/output/profiler/profiler.hpp
         ncclsee/v7/output/profiler/profiler.cpp
         ncclsee/core/output/printer.cpp
-        ncclsee/core/event_types/collective/collective.hpp
-        ncclsee/core/event_types/collective/collective.cpp
-        ncclsee/core/event_types/collective/collective_start.hpp
-        ncclsee/core/event_types/base/event_base.hpp
         ncclsee/core/event_types/base/event_base.cpp
+        ncclsee/core/event_types/ce_coll/ce_coll.cpp
+        ncclsee/core/event_types/collective/collective.cpp
         ncclsee/v7/context.hpp
         ncclsee/v7/output/tracer/tracer.hpp
         ncclsee/v7/output/tracer/tracer.cpp
@@ -36,9 +39,16 @@ add_library(ncclsee SHARED
         ncclsee/core/stopwatch_interface.hpp
 )
 
-set(NCCL_PROFILER_VERSION "7" CACHE STRING "NCCL profiler API version")
-if("${NCCL_PROFILER_VERSION}" STREQUAL "")
-    set(NCCL_PROFILER_VERSION "7")
+if(NCCL_PROFILER_VERSION STREQUAL "7")
+    target_sources(ncclsee PRIVATE
+            ncclsee/v7/ncclsee-v7.cpp
+    )
+elseif(NCCL_PROFILER_VERSION STREQUAL "8")
+    target_sources(ncclsee PRIVATE
+            ncclsee/v8/ncclsee-v8.cpp
+    )
+else()
+    message(FATAL_ERROR "Unsupported NCCL_PROFILER_VERSION: '${NCCL_PROFILER_VERSION}'. Expected 7 or 8.")
 endif()
 
 target_compile_definitions(ncclsee PUBLIC "NCCL_PROFILER_VERSION=${NCCL_PROFILER_VERSION}")
