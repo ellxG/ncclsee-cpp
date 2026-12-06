@@ -1,10 +1,8 @@
-
 #include "ncclsee/core/output/tracer/events/common.hpp"
 #include "ncclsee/v7/output/tracer/tracer.hpp"
 
 namespace ncclsee::v7::tracer {
-namespace {
-
+namespace { // translation unit local
 const char* phaseToString(const int kernelPhase) {
   switch (kernelPhase) {
     case 0:
@@ -18,6 +16,7 @@ const char* phaseToString(const int kernelPhase) {
   }
 }
 
+// TODO: Fixed visual traces
 int64_t phaseOffsetUs(int phaseId) {
   switch (phaseId) {
     case 0:
@@ -28,8 +27,7 @@ int64_t phaseOffsetUs(int phaseId) {
       return 0;
   }
 }
-
-}  // namespace
+} // namespace
 
 void Tracer::write(const KernelPhase* event, FILE* file) const {
   nlohmann::json args = {

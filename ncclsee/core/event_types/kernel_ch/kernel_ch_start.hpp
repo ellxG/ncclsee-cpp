@@ -4,12 +4,12 @@
 
 #include "ncclsee/utils/logger.hpp"
 
-#include "../../context.hpp"
+#include "ncclsee/core/context.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
 
 namespace ncclsee::core::kernel {
 inline ncclResult_t event_start(void* context, void** eHandle,
-                                EventDescr_t* eDescr, Stopwatch watch) {
+                                EventDescr_t* eDescr, watch_version::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for kernelCh");
 
   auto* ctx = static_cast<Context*>(context);

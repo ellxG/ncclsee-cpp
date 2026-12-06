@@ -11,12 +11,10 @@ inline ncclResult_t event_stop(void* eHandle) {
 
   auto* event = static_cast<P2P*>(eHandle);
 
-  event->watch.set_stop(); // Set the stop time
-
   NCCLSEE_LOG_DEBUG("Event P2P stopped (rank: {}, op. id: {}, func: {}, "
-                "count: {}, datatype: {}, children: {}) Duration: {} seconds",
+                "count: {}, datatype: {}, children: {}) Duration: {} nanoseconds",
                 event->rank, event->global_id, event->p2p.func, event->p2p.count,
-                event->p2p.datatype, event->children.size(), event->duration());
+                event->p2p.datatype, event->children.size(), event->duration_ns());
 
   event->report_parent();
 

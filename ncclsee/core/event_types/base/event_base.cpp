@@ -6,7 +6,7 @@ EventBase::EventBase(
   const EventDescr_t& descr,
   id_t event_id,
   [[maybe_unused]] std::atomic<id_t>& global_id_ref,
-  Stopwatch watch)
+  watch_version::Stopwatch watch)
 : EventDescr_t(descr),
   event_id(event_id),
   watch(watch){

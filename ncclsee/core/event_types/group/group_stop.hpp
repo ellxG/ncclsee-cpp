@@ -11,11 +11,9 @@ inline ncclResult_t event_stop(void* eHandle) {
 
   auto* event = static_cast<Group*>(eHandle);
 
-  event->watch.set_stop();
-
   NCCLSEE_LOG_DEBUG("Event group stopped (rank: {}, op. id: {}, children: {}). "
-                "Duration: {} seconds",
-                event->rank, event->global_id, event->children.size(), event->duration());
+                "Duration: {} nanoseconds",
+                event->rank, event->global_id, event->children.size(), event->duration_ns());
 
   event->report_parent();
 

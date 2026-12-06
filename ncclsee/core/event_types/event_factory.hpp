@@ -15,7 +15,7 @@ struct EventFactory {
       :
         next_id_global(next_id_global) {}
 
-  auto createEvent(void** eHandle, EventDescr_t* eDescr, Stopwatch watch)-> EventType& {
+  auto createEvent(void** eHandle, EventDescr_t* eDescr, watch_version::Stopwatch watch)-> EventType& {
     // TODO: Factories currently allocate heap memory on the critical path
     auto* event = new EventType(
       *eDescr,

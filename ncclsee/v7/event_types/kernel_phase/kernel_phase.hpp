@@ -14,7 +14,7 @@ struct KernelPhase final : core::EventBase {
   uint8_t phaseId;
 
   KernelPhase(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref,
-              core::Stopwatch watch)
+              watch_version::Stopwatch watch)
       : EventBase(descr, event_id, global_id_ref, watch), ptimer_start(descr.kernelPhase.pTimer), ptimer_stop(0),
         phaseId(descr.kernelPhase.phaseId) {}
 

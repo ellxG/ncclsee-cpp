@@ -99,7 +99,7 @@ ncclResult_t event_start(void* context, void** eHandle, ncclProfilerEventDescr_v
   NCCLSEE_LOG_TRACE("Event start for type {}", core::type_to_str(eDescr->type));
   *eHandle = nullptr;
 
-  core::Stopwatch watch;
+  watch_version::Stopwatch watch = watch_version::Stopwatch();
 
   switch (eDescr->type) {
     case ncclProfileGroupApi:
@@ -153,6 +153,8 @@ ncclResult_t event_stop(void* eHandle) {
   auto* event = static_cast<core::EventBase*>(eHandle);
 
   NCCLSEE_LOG_TRACE("Event stop for type {}", core::type_to_str(event->type));
+
+  event->watch.set_stop();
 
   switch (event->type) {
     case ncclProfileGroup:

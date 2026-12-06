@@ -47,7 +47,7 @@ struct EventRegistry {
             }),
         next_id_global(next_id_global) {}
 
-  auto createEvent(void** eHandle, EventDescr_t* eDescr, Stopwatch watch) -> EventType& {
+  auto createEvent(void** eHandle, EventDescr_t* eDescr, watch_version::Stopwatch watch) -> EventType& {
     const auto [idx, it, success] = event_pool.emplace(
       *eDescr, next_id.fetch_add(1, std::memory_order_relaxed), next_id_global, std::move(watch));
 

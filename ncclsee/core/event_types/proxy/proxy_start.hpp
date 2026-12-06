@@ -10,7 +10,7 @@
 namespace ncclsee::core::proxy {
 namespace details {
 inline ncclResult_t event_start_proxyOp(void* context, void** eHandle,
-                                        EventDescr_t* eDescr, Stopwatch watch) {
+                                        EventDescr_t* eDescr, watch_version::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for proxyOp operation");
 
   auto* ctx = static_cast<Context*>(context);
@@ -30,7 +30,7 @@ inline ncclResult_t event_start_proxyOp(void* context, void** eHandle,
 }
 
 inline ncclResult_t event_start_proxyStep(void* context, void** eHandle,
-                                          EventDescr_t* eDescr, Stopwatch watch) {
+                                          EventDescr_t* eDescr, watch_version::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for proxyStep operation");
 
   auto* ctx = static_cast<Context*>(context);
@@ -50,7 +50,7 @@ inline ncclResult_t event_start_proxyStep(void* context, void** eHandle,
 }
 
 inline ncclResult_t event_start_proxyCtrl(void* context, void** eHandle,
-                                          EventDescr_t* eDescr, Stopwatch watch) {
+                                          EventDescr_t* eDescr, watch_version::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for proxyCtrl operation");
 
   auto* ctx = static_cast<Context*>(context);
@@ -71,7 +71,7 @@ inline ncclResult_t event_start_proxyCtrl(void* context, void** eHandle,
 } // namespace details
 
 inline ncclResult_t event_start(void* context, void** eHandle,
-                                EventDescr_t* eDescr, Stopwatch watch) {
+                                EventDescr_t* eDescr, watch_version::Stopwatch watch) {
   NCCLSEE_LOG_DEBUG("Event start for proxy");
 
   switch (eDescr->type) {

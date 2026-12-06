@@ -7,7 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(ncclsee SHARED
         ncclsee/ncclsee.cpp
-        ncclsee/v7/ncclsee-v7.cpp
+        ncclsee/v8/ncclsee-v8.cpp
         ncclsee/core/output/output.cpp
         ncclsee/core/output/profiler/profiler.cpp
         ncclsee/core/output/tracer/tracer.cpp
@@ -24,43 +24,16 @@ add_library(ncclsee SHARED
         ncclsee/v7/output/profiler/profiler.hpp
         ncclsee/v7/output/profiler/profiler.cpp
         ncclsee/core/output/printer.cpp
-        ncclsee/core/output/printer_version.hpp
-        ncclsee/core/stopwatch.hpp
         ncclsee/core/event_types/collective/collective.hpp
         ncclsee/core/event_types/collective/collective.cpp
         ncclsee/core/event_types/collective/collective_start.hpp
         ncclsee/core/event_types/base/event_base.hpp
         ncclsee/core/event_types/base/event_base.cpp
-        ncclsee/core/event_types/collective/collective_stop.hpp
-        ncclsee/core/event_types/group/group.hpp
-        ncclsee/core/event_types/group/group_start.hpp
-        ncclsee/core/event_types/group/group_stop.hpp
-        ncclsee/core/event_types/kernel_ch/kernel_ch.hpp
-        ncclsee/core/event_types/kernel_ch/kernel_ch_start.hpp
-        ncclsee/core/event_types/kernel_ch/kernel_ch_stop.hpp
-        ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp
-        ncclsee/v7/event_types/kernel_phase/kernel_phase_start.hpp
-        ncclsee/v7/event_types/kernel_phase/kernel_phase_stop.hpp
-        ncclsee/core/event_types/p2p/p2p.hpp
-        ncclsee/core/event_types/p2p/p2p_start.hpp
-        ncclsee/core/event_types/p2p/p2p_stop.hpp
-        ncclsee/v7/event_types/kernel_phase/kernel_phase_record.hpp
-        ncclsee/core/event_types/kernel_ch/kernel_ch_record.hpp
-        ncclsee/core/event_types/event_registry.hpp
-        ncclsee/core/event_types/event_factory.hpp
-        ncclsee/core/event_types/proxy/proxy_start.hpp
-        ncclsee/core/event_types/proxy/proxy_op.hpp
-        ncclsee/core/event_types/proxy/proxy_ctrl.hpp
-        ncclsee/core/event_types/proxy/proxy_step.hpp
-        ncclsee/core/event_types/proxy/proxy_record.hpp
-        ncclsee/core/event_types/proxy/proxy_stop.hpp
-        ncclsee/core/event_types/ce_coll/ce_coll.hpp
-        ncclsee/core/event_types/ce_coll/ce_coll_start.hpp
-        ncclsee/core/event_types/ce_coll/ce_coll_stop.hpp
-        ncclsee/core/event_types/ce_coll/ce_coll.cpp
         ncclsee/v7/context.hpp
         ncclsee/v7/output/tracer/tracer.hpp
         ncclsee/v7/output/tracer/tracer.cpp
+        ncclsee/core/output/printer_version.hpp
+        ncclsee/core/stopwatch_interface.hpp
 )
 
 set(NCCL_PROFILER_VERSION "7" CACHE STRING "NCCL profiler API version")

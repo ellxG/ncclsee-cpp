@@ -2,11 +2,12 @@
 
 #include "nccl/profiler.h"
 
-#include "../../stopwatch.hpp"
 #include "ncclsee/core/version.hpp"
 
+#include <memory>
 #include <numeric>
 #include <set>
+#include <string_view>
 
 namespace ncclsee::core {
 
@@ -54,13 +55,14 @@ struct EventBase : EventDescr_t {
   id_t global_id; // Operation ID
   id_t event_id; // Event ID
 
-  Stopwatch watch;
+  watch_version::Stopwatch watch;
 
   std::set<std::unique_ptr<EventBase>> children; // Child event_types
 
   EventBase() = delete;
 
-  explicit EventBase(const EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref, Stopwatch watch);
+  explicit EventBase(const EventDescr_t& descr, id_t event_id,
+    [[maybe_unused]] std::atomic<id_t>& global_id_ref, watch_version::Stopwatch watch);
 
   virtual ~EventBase() = default;
 
@@ -102,7 +104,7 @@ struct EventBase : EventDescr_t {
     auto tabs = std::string(level * 2, ' ');
     NCCLSEE_LOG_TRACE("{}{} (rank: {}, op. id: {}, children: {}). Duration: {} s. "
                   "Children accumulated time: {} s",
-                  tabs, type_to_str(type), rank, global_id, children.size(), duration(),
+                  tabs, type_to_str(type), rank, global_id, children.size(), watch.duration_ns(),
                   children_accumulated_time);
   }
 

@@ -12,8 +12,11 @@ struct KernelCh final : EventBase {
   uint64_t ptimer_start;
   uint64_t ptimer_stop;
 
-  KernelCh(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref, Stopwatch watch)
-      : EventBase(descr, event_id, global_id_ref, watch), ptimer_start(descr.kernelCh.pTimer), ptimer_stop(0) {}
+  KernelCh(EventDescr_t& descr, id_t event_id,
+    [[maybe_unused]] std::atomic<id_t>& global_id_ref, watch_version::Stopwatch watch)
+      : EventBase(descr, event_id, global_id_ref, watch),
+        ptimer_start(descr.kernelCh.pTimer),
+        ptimer_stop(0) {}
 
   [[nodiscard]] auto effective_start() const -> uint64_t override {
     // Kernel start time is based on a GPU timer (pTimer), which has an

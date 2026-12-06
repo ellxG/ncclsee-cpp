@@ -28,8 +28,8 @@ inline ncclResult_t event_record(void* eHandle, const ncclProfilerEventState_t e
   }
 
   NCCLSEE_LOG_DEBUG("Event kernelCh recorded (rank: {}, op. id: {}, channel ID: "
-                "{}). Duration: {} seconds",
-                event->rank, event->global_id, event->kernelCh.channelId, event->duration());
+                "{}). Duration: {} nanoseconds",
+                event->rank, event->global_id, event->kernelCh.channelId, event->duration_ns());
 
   return ncclSuccess;
 }

@@ -11,13 +11,11 @@ inline ncclResult_t event_stop(void* eHandle) {
 
   auto* event = static_cast<CeCollective*>(eHandle);
 
-  event->watch.set_stop(); // Set the stop time
-
   NCCLSEE_LOG_DEBUG("Event collective stopped (rank: {}, op. id: {}, func: {}, "
                 "count: {}, datatype: {}, children: {}). Duration: "
-                "{} seconds",
+                "{} nanoseconds",
                 event->rank, event->global_id, event->ceColl.func, event->ceColl.count,
-                event->ceColl.datatype, event->children.size(), event->duration());
+                event->ceColl.datatype, event->children.size(), event->duration_ns());
 
   event->report_parent();
 
