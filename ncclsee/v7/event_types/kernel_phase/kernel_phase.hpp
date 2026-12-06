@@ -39,13 +39,16 @@ struct KernelPhase final : core::EventBase {
       NCCLSEE_LOG_WARN("KernelPhase event has invalid ptimer values: start = "
                    "{}, stop = {}",
                    ptimer_start, ptimer_stop);
-      // TODO: CPU timers dont really make sense here (?)
-      return 0.0;
+      // Same as KernelCh runtime(), CPU time is meaningless
+      return 1;
     }
     return ptimer_stop - ptimer_start;
   }
 
-  [[nodiscard]] auto runtime_ns() const -> uint64_t { return ptimer_stop - ptimer_start; }
+  //For Kernel events, CPU timestamps are meaningless -> duration == GPU runtime
+  [[nodiscard]] uint64_t duration_ns() const override {
+    return runtime();
+  }
 
   [[nodiscard]] auto is_complete() const -> bool override {
     if (std::cmp_equal(ptimer_stop, 0)) {

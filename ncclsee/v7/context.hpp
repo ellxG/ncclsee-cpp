@@ -6,11 +6,11 @@
 namespace ncclsee::v7 {
 
 struct Context : core::Context {
-  core::EventRegistry<KernelPhase> kernelPhaseFactory;
+  core::EventFactory<KernelPhase> kernelPhaseFactory;
 
   Context(Metadata info)
   : core::Context(info),
-    kernelPhaseFactory(next_op_id, printer)
+    kernelPhaseFactory(next_op_id)
   {}
 
 };

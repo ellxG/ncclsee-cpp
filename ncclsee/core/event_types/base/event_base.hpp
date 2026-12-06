@@ -76,7 +76,7 @@ struct EventBase : EventDescr_t {
     return impl_stop;
   }
 
-  [[nodiscard]] uint64_t duration_ns() const {
+  [[nodiscard]] virtual uint64_t duration_ns() const {
     return watch.duration_ns();
   }
 
@@ -102,9 +102,9 @@ struct EventBase : EventDescr_t {
                         [](const auto sum, const auto& child) { return sum + child->duration_ns(); });
 
     auto tabs = std::string(level * 2, ' ');
-    NCCLSEE_LOG_TRACE("{}{} (rank: {}, op. id: {}, children: {}). Duration: {} s. "
-                  "Children accumulated time: {} s",
-                  tabs, type_to_str(type), rank, global_id, children.size(), watch.duration_ns(),
+    NCCLSEE_LOG_TRACE("{}{} (rank: {}, op. id: {}, children: {}). Duration: {} ns. "
+                  "Children accumulated time: {} ns",
+                  tabs, type_to_str(type), rank, global_id, children.size(), duration_ns(),
                   children_accumulated_time);
   }
 

@@ -6,7 +6,7 @@
 namespace ncclsee::v7::tracer {
 
 void Tracer::write(const core::EventBase* event, FILE* file) const {
-  NCCLSEE_LOG_TRACE("Writing event of type: {}", event->type);
+  NCCLSEE_LOG_TRACE("Writing event of type: {}", core::type_to_str(event->type));
   switch (event->type) {
     case ncclProfileGroup:
       write(dynamic_cast<const core::Group*>(event), file);

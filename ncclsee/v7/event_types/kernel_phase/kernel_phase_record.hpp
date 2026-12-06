@@ -28,9 +28,9 @@ inline ncclResult_t event_record(void* eHandle, const ncclProfilerEventState_t e
   }
 
   NCCLSEE_LOG_DEBUG("Event kernelPhase recorded (rank: {}, op. id: {}, channel ID: "
-                "{}, phaseId: {}). Duration: {} nanoseconds",
+                "{}, phaseId: {}). Runtime: {} ns",
                 event->rank, event->global_id, event->kernelPhase.channelId,
-                event->kernelPhase.phaseId, event->duration_ns());
+                event->kernelPhase.phaseId, event->runtime());
 
   return ncclSuccess;
 }
