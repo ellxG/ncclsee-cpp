@@ -32,8 +32,8 @@ struct KernelCh final : EventBase {
   }
 
   [[nodiscard]] uint64_t runtime() const override {
-    if (std::cmp_equal(ptimer_stop, 0)) {
-      return 0.0; // Event has not stopped yet
+    if (ptimer_stop == 0) {
+      return 0; // Event has not stopped yet
     }
     if (ptimer_stop < ptimer_start) {
       NCCLSEE_LOG_WARN("KernelCh event has invalid ptimer values: start = "
@@ -41,6 +41,7 @@ struct KernelCh final : EventBase {
                    ptimer_start, ptimer_stop);
       // if there is a problem with ptimer values
       // fallback to CPU timers (imprecise, but better than nothing)
+      // TODO: The fallback is bad especially in newer NCCL version or v8 API
       return duration_ns();
     }
     return ptimer_stop - ptimer_start;

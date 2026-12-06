@@ -13,14 +13,16 @@ private:
 
   uint64_t start_time;
   uint64_t stop_time;
+  bool stopped;
 
 public:
   Stopwatch()= delete;
   Stopwatch(const ncclProfilerEventDescr_t& descr) noexcept
-      : start_time(descr.tsCpu), stop_time(Unset) {}
+      : start_time(descr.tsCpu), stop_time(Unset), stopped(false) {}
 
   void set_stop(const ncclProfilerEventDescr_t& descr) noexcept {
     stop_time = descr.tsCpu;
+    stopped = true;
   }
 
   [[nodiscard]] uint64_t get_stop() const noexcept override {
@@ -32,7 +34,7 @@ public:
   }
 
   [[nodiscard]] bool is_stopped() const noexcept override{
-    return stop_time != Unset;
+    return stopped;
   }
 
   [[nodiscard]] uint64_t duration_ns() const noexcept override {
