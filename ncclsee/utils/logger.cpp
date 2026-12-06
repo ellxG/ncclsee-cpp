@@ -1,9 +1,9 @@
+#include "ncclsee/utils/logger.hpp"
+
 #if NCCLSEE_ACTIVE_LOG_LEVEL < NCCLSEE_LOG_LEVEL_OFF
 
 #include <spdlog/cfg/env.h>
-#include <unistd.h>
 
-#include "ncclsee/utils/logger.hpp"
 #include "ncclsee/utils/utils.hpp"
 
 namespace ncclsee {

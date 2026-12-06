@@ -55,4 +55,5 @@
 // spdlog also has macro-based logging built in
 // using custom macros allows avoiding importing spdlog.h at all
 
+// TODO
 //spdlog::shutdown(); //https://github.com/gabime/spdlog/wiki/FAQ – Memory Leak

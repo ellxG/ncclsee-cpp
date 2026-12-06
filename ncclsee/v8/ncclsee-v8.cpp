@@ -40,7 +40,8 @@ static constexpr auto defaultEActivationMask =
 static time_point_t start_time;
 
 ncclResult_t init(void** context, uint64_t commId, int* eActivationMask, const char* commName,
-                  int nNodes, int nranks, int rank, ncclDebugLogger_t logfn) {
+                  int nNodes, int nranks, int rank, ncclDebugLogger_t logfn,
+                  ncclProfilerConfig_v8_t* config) {
   start_time = time_point_t::clock::now();
 
   NCCLSEE_LOG_INFO("Initialization started");
