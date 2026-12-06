@@ -1,5 +1,7 @@
 #include "event_base.hpp"
 
+#include <atomic>
+
 namespace ncclsee::core {
 
 EventBase::EventBase(
