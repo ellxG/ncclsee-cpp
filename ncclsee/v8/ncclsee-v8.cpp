@@ -44,6 +44,8 @@ ncclResult_t init(void** context, uint64_t commId, int* eActivationMask, const c
                   ncclProfilerConfig_v8_t* config) {
   start_time = time_point_t::clock::now();
 
+  config->cpuClock = ncclProfilerCpuClockMonotonic; // activate NCCL's timestamps
+
   NCCLSEE_LOG_INFO("Initialization started");
 
   NCCLSEE_LOG_INFO("Communicator \"{}\" (ID: {}) with {} nodes, {} ranks, rank {}",
