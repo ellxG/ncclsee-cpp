@@ -66,7 +66,7 @@ struct EventBase : EventDescr_t {
 
   virtual ~EventBase() = default;
 
-  [[nodiscard]] virtual auto effective_start() const -> uint64_t { return watch.get_stop(); }
+  [[nodiscard]] virtual auto effective_start() const -> uint64_t { return watch.get_start(); }
 
   [[nodiscard]] virtual auto effective_stop() const -> uint64_t {
     auto impl_stop = watch.get_stop();
