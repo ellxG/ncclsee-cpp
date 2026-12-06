@@ -39,7 +39,7 @@ struct EventFactory {
         NCCLSEE_LOG_ERROR("Event start failed to emplace event of type {}", type_to_str(eDescr->type));
       } else {
         *eHandle = event;
-        NCCLSEE_LOG_TRACE("Event added to pool (rank: {}, op. id: {}, type: {})", event->rank,
+        NCCLSEE_LOG_TRACE("Event created (rank: {}, op. id: {}, type: {})", event->rank,
                       event->global_id, type_to_str(event->type));
       }
     }

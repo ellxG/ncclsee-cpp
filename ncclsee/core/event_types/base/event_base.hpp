@@ -76,7 +76,7 @@ struct EventBase : EventDescr_t {
     return impl_stop;
   }
 
-  [[nodiscard]] uint64_t duration_ns() const {
+  [[nodiscard]] virtual uint64_t duration_ns() const {
     return watch.duration_ns();
   }
 

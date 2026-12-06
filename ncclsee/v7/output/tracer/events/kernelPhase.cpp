@@ -48,7 +48,7 @@ void Tracer::write(const KernelPhase* event, FILE* file) const {
     {"cat", "KERNEL_PHASE"},
     {"ph", "X"},
     {"ts", start_us},
-    {"dur", event->runtime_ns() / 1000ULL},
+    {"dur", event->runtime() / 1000ULL},
     {"pid", utils::getpid()},
     {"tid", utils::gettid() * 100 + (event->kernelPhase.channelId * 2) + 1},
     {"args", std::move(args)},
