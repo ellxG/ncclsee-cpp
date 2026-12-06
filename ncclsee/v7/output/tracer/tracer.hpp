@@ -16,7 +16,7 @@ public:
   using core::tracer::Tracer::Tracer;
   using core::tracer::Tracer::write;
 
-  void write(const core::EventBase* event, FILE* file) const;
+  void write(const core::EventBase* event, FILE* file) const override;
   void write(const KernelPhase* event, FILE* file) const;
 };
 

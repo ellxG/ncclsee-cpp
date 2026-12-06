@@ -79,7 +79,7 @@ public:
   void write_common(const char* name, const char* category, const EventBase* event, FILE* file,
                     const nlohmann::json& extra_args, pid_t tid_adjusted) const;
 
-  void write(const EventBase* event, FILE* file) const;
+  void virtual write(const EventBase* event, FILE* file) const;
   void write(const Group* event, FILE* file) const;
   void write(const Collective* event, FILE* file) const;
   void write(const P2P* event, FILE* file) const;
@@ -112,7 +112,7 @@ public:
     write_header(File(file_).get());
   }
 
-  ~Tracer() { write_tailer(File(file_).get()); }
+  virtual ~Tracer() { write_tailer(File(file_).get()); }
 
   void write(const EventBase* event) const { write(event, File(file_).get()); }
 };

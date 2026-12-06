@@ -12,11 +12,11 @@ inline ncclResult_t event_stop(void* eHandle) {
 
   auto* event = static_cast<KernelPhase*>(eHandle);
 
-  NCCLSEE_LOG_DEBUG("Event kernel stopped (rank: {}, op. id: {}, channel ID: {}). "
-                "Duration: {} nanoseconds",
-                event->rank, event->global_id, event->kernelPhase.channelId, event->duration_ns());
+  NCCLSEE_LOG_DEBUG("KernelPhase event stopped (rank: {}, op. id: {}, channel ID: {}). "
+                "Duration: {} ns",
+                event->rank, event->global_id, event->kernelPhase.channelId, event->runtime_ns());
 
-  // TODO?: Any reporting to parent is not necessary (?)
+  // TODO?: Any reporting to parent is not necessary, KernelPhases works with KernelCH timestamps anyways (?)
   event->report_parent();
 
   return ncclSuccess;
