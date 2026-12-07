@@ -8,10 +8,12 @@ EventBase::EventBase(
   const EventDescr_t& descr,
   id_t event_id,
   [[maybe_unused]] std::atomic<id_t>& global_id_ref,
-  watch_version::Stopwatch watch)
+  uint64_t start_time)
 : EventDescr_t(descr),
   event_id(event_id),
-  watch(watch){
+  start_time(start_time),
+  stop_time(start_time),
+  stopped(false){
   const auto parent = static_cast<EventBase*>(this->parentObj);
 
   //TODO handle global ID

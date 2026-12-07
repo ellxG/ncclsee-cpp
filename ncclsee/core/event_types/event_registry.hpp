@@ -47,9 +47,9 @@ struct EventRegistry {
             }),
         next_id_global(next_id_global) {}
 
-  auto createEvent(void** eHandle, EventDescr_t* eDescr, watch_version::Stopwatch watch) -> EventType& {
+  auto createEvent(void** eHandle, EventDescr_t* eDescr, uint64_t start_time) -> EventType& {
     const auto [idx, it, success] = event_pool.emplace(
-      *eDescr, next_id.fetch_add(1, std::memory_order_relaxed), next_id_global, std::move(watch));
+      *eDescr, next_id.fetch_add(1, std::memory_order_relaxed), next_id_global, start_time);
 
     if (!success) {
       NCCLSEE_LOG_ERROR("createEvent failed to emplace event of type {}", type_to_str(eDescr->type));

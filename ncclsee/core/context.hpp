@@ -1,5 +1,7 @@
 #pragma once
 
+#include "event_types/ce_coll/ce_coll.hpp"
+
 #include <atomic>
 #include <memory>
 
@@ -36,6 +38,7 @@ struct Context {
   EventFactory<KernelCh> kernelChFactory;  //TODO do atomics even make sense for KernelCH?
   EventFactory<ProxyStep> proxyStepFactory;
   EventFactory<ProxyOp> proxyOpFactory;
+  EventFactory<KernelPhase> kernelPhaseFactory;
 
   //TODO: Net events
 
@@ -52,7 +55,8 @@ struct Context {
 
     kernelChFactory(next_op_id),
     proxyStepFactory(next_op_id),
-    proxyOpFactory(next_op_id)
+    proxyOpFactory(next_op_id),
+    kernelPhaseFactory(next_op_id)
  {}
 
   auto next_operation_id() { return next_op_id.fetch_add(1, std::memory_order_relaxed); }

@@ -4,8 +4,8 @@
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
 #include "ncclsee/core/version.hpp"
 
-namespace ncclsee::v7 {
-struct KernelPhase final : core::EventBase {
+namespace ncclsee::core {
+struct KernelPhase final : EventBase {
   KernelPhase() = delete;
 
   // 1 ptimer cycle = 1 ns
@@ -14,8 +14,8 @@ struct KernelPhase final : core::EventBase {
   uint8_t phaseId;
 
   KernelPhase(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref,
-              watch_version::Stopwatch watch)
-      : EventBase(descr, event_id, global_id_ref, watch), ptimer_start(descr.kernelPhase.pTimer), ptimer_stop(0),
+              uint64_t start_time)
+      : EventBase(descr, event_id, global_id_ref, start_time), ptimer_start(descr.kernelPhase.pTimer), ptimer_stop(0),
         phaseId(descr.kernelPhase.phaseId) {}
 
   [[nodiscard]] auto effective_start() const -> uint64_t override {

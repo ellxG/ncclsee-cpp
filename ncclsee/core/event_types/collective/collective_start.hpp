@@ -8,7 +8,7 @@
 
 namespace ncclsee::core::collectives {
 inline ncclResult_t event_start(void* context, void** eHandle,
-                                EventDescr_t* eDescr, watch_version::Stopwatch watch) {
+                                EventDescr_t* eDescr, uint64_t start_time) {
   NCCLSEE_LOG_DEBUG("Event start for collective (function: {})", eDescr->coll.func);
 
   auto* ctx = static_cast<Context*>(context);
@@ -17,7 +17,7 @@ inline ncclResult_t event_start(void* context, void** eHandle,
     return ncclInvalidUsage;
   }
 
-  const auto& event = ctx->collFactory.createEvent(eHandle, eDescr, watch);
+  const auto& event = ctx->collFactory.createEvent(eHandle, eDescr, start_time);
 
   NCCLSEE_LOG_DEBUG("Event collective started (rank: {}, op. id: {}, func: {}, "
                 "count: {}, datatype: {})",

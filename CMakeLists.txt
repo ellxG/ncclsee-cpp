@@ -19,23 +19,17 @@ add_library(ncclsee SHARED
         ncclsee/core/output/tracer/events/collective.cpp
         ncclsee/core/output/tracer/events/group.cpp
         ncclsee/core/output/tracer/events/kernelCh.cpp
-        ncclsee/v7/output/tracer/events/kernelPhase.cpp
+        ncclsee/core/output/tracer/events/kernelPhase.cpp
         ncclsee/core/output/tracer/events/p2p.cpp
         ncclsee/core/output/tracer/events/proxyCtrl.cpp
         ncclsee/core/output/tracer/events/proxyOp.cpp
         ncclsee/core/output/tracer/events/proxyStep.cpp
         ncclsee/utils/logger.cpp
         ncclsee/core/version.hpp
-        ncclsee/v7/output/profiler/profiler.hpp
-        ncclsee/v7/output/profiler/profiler.cpp
         ncclsee/core/output/printer.cpp
         ncclsee/core/event_types/base/event_base.cpp
         ncclsee/core/event_types/ce_coll/ce_coll.cpp
         ncclsee/core/event_types/collective/collective.cpp
-        ncclsee/v7/context.hpp
-        ncclsee/v7/output/tracer/tracer.hpp
-        ncclsee/v7/output/tracer/tracer.cpp
-        ncclsee/core/output/printer_version.hpp
         ncclsee/core/stopwatch_interface.hpp
 )
 

@@ -15,13 +15,13 @@ struct EventFactory {
       :
         next_id_global(next_id_global) {}
 
-  auto createEvent(void** eHandle, EventDescr_t* eDescr, watch_version::Stopwatch watch)-> EventType& {
+  auto createEvent(void** eHandle, EventDescr_t* eDescr, uint64_t start_time)-> EventType& {
     // TODO: Factories currently allocate heap memory on the critical path
     auto* event = new EventType(
       *eDescr,
       next_id.fetch_add(1, std::memory_order_relaxed),
       next_id_global,
-      watch);
+      start_time);
 
     if (!event) {
       throw std::runtime_error("Failed to create event of type " +

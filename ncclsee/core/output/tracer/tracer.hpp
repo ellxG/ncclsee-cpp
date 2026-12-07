@@ -10,6 +10,7 @@
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
+#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 #include "ncclsee/core/event_types/p2p/p2p.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_op.hpp"
@@ -87,6 +88,7 @@ public:
   void write(const ProxyStep* event, FILE* file) const;
   void write(const ProxyCtrl* event, FILE* file) const;
   void write(const KernelCh* event, FILE* file) const;
+  void write(const KernelPhase* event, FILE* file) const;
 
   Tracer() = delete;
 
