@@ -83,4 +83,11 @@ inline auto ptimer_to_secs(const uint64_t& time) -> double {
   return static_cast<double>(time) / 1e9; // Convert to seconds
 }
 
+inline uint64_t measure_time_ns() noexcept {
+  return static_cast<uint64_t>(
+    std::chrono::duration_cast<std::chrono::nanoseconds>(
+    time_point_t::clock::now().time_since_epoch()
+    ).count());
+}
+
 } // namespace ncclsee::utils

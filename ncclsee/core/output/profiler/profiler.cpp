@@ -59,15 +59,21 @@ void Profiler::add_entry(const P2P* p2p) {
 
 void Profiler::add_entry(const EventBase* event) {
   switch (event->type) {
+    case ncclProfileGroup:
+      add_entry(dynamic_cast<const Group*>(event));
+      break;
     case ncclProfileColl:
       add_entry(dynamic_cast<const Collective*>(event));
       break;
     case ncclProfileP2p:
       add_entry(dynamic_cast<const P2P*>(event));
       break;
-
+    case ncclProfileCeColl:
+      add_entry(dynamic_cast<const CeCollective*>(event));
+      break;
     default:
-      NCCLSEE_LOG_TRACE("Ignoring event of type {}", type_to_str(event->type));
+
+      NCCLSEE_LOG_TRACE("Ignoring event of type {}",type_to_str(event->type));
   }
 }
 

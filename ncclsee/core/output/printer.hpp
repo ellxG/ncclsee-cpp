@@ -4,9 +4,8 @@
 #include <memory>
 
 #include "ncclsee/core/output/tracer/tracer.hpp"
+#include "ncclsee/core/output/profiler/profiler.hpp"
 #include "ncclsee/core/event_types/base/event_base.hpp"
-#include "ncclsee/core/version.hpp"
-#include "ncclsee/core/output/printer_version.hpp"
 
 namespace ncclsee::core::output {
 
@@ -49,8 +48,8 @@ class Printer {
 
   Metadata info;
 
-  std::unique_ptr<tracer_version::Tracer> tracer_;
-  std::unique_ptr<profiler_version::Profiler> profiler_;
+  std::unique_ptr<tracer::Tracer> tracer_;
+  std::unique_ptr<profiler::Profiler> profiler_;
 
   std::filesystem::path tracer_output_file_;
   std::filesystem::path profiler_output_file_;

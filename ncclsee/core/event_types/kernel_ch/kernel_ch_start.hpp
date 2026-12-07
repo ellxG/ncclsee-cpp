@@ -9,7 +9,7 @@
 
 namespace ncclsee::core::kernel {
 inline ncclResult_t event_start(void* context, void** eHandle,
-                                EventDescr_t* eDescr, watch_version::Stopwatch watch) {
+                                EventDescr_t* eDescr, uint64_t start_time) {
   NCCLSEE_LOG_DEBUG("Event start for kernelCh");
 
   auto* ctx = static_cast<Context*>(context);
@@ -18,12 +18,16 @@ inline ncclResult_t event_start(void* context, void** eHandle,
     return ncclInvalidUsage;
   }
 
-  const auto& event = ctx->kernelChFactory.createEvent(eHandle, eDescr, watch);
+  const auto* event = ctx->kernelChFactory.createEvent(eHandle, eDescr, start_time);
 
-  NCCLSEE_LOG_DEBUG("Event kernel started (rank: {}, op. id: {}, channel ID: {}).", event.rank,
-                event.global_id, event.kernelCh.channelId);
+  if (!event) {
+    return ncclSuccess;
+  }
 
-  event.report_parent();
+  NCCLSEE_LOG_DEBUG("Event kernel started (rank: {}, op. id: {}, channel ID: {}).", event->rank,
+                event->global_id, event->kernelCh.channelId);
+
+  event->report_parent();
 
   return ncclSuccess;
 }

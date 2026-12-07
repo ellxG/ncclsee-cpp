@@ -29,7 +29,7 @@ auto Collective::runtime() const -> uint64_t {
 
   // For collective operations, the runtime is defined as the time to
   // launch the kernels plus the time taken by the kernels to execute.
-  const auto rt_coll = watch.get_stop() - watch.get_start();
+  const auto rt_coll = stop_time - start_time;
 
   auto min_kernel_start = std::numeric_limits<uint64_t>::max();
   auto max_kernel_end = std::numeric_limits<uint64_t>::min();

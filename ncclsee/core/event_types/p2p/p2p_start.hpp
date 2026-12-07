@@ -9,7 +9,7 @@
 
 namespace ncclsee::core::p2p {
 inline ncclResult_t event_start(void *context, void **eHandle,
-                                EventDescr_t *eDescr, watch_version::Stopwatch watch) {
+                                EventDescr_t *eDescr, uint64_t start_time) {
   NCCLSEE_LOG_DEBUG("Event start for P2P operation");
 
   auto* ctx = static_cast<Context*>(context);
@@ -18,7 +18,7 @@ inline ncclResult_t event_start(void *context, void **eHandle,
     return ncclInvalidUsage;
   }
 
-  const auto& event = ctx->p2pFactory.createEvent(eHandle, eDescr, watch);
+  const auto& event = ctx->p2pFactory.createEvent(eHandle, eDescr, start_time);
 
   NCCLSEE_LOG_DEBUG(
       "Event P2P started (rank: {}, op. id: {}, func: {}, count: {}, "

@@ -3,7 +3,10 @@
 #include "nccl/profiler.h"
 
 #include "ncclsee/core/version.hpp"
+#include "ncclsee/utils/logger.hpp"
+#include "ncclsee/utils/types.hpp"
 
+#include <atomic>
 #include <memory>
 #include <numeric>
 #include <set>
@@ -55,21 +58,23 @@ struct EventBase : EventDescr_t {
   id_t global_id; // Operation ID
   id_t event_id; // Event ID
 
-  watch_version::Stopwatch watch;
+  uint64_t start_time;
+  uint64_t stop_time;
+  bool stopped;
 
   std::set<std::unique_ptr<EventBase>> children; // Child event_types
 
   EventBase() = delete;
 
   explicit EventBase(const EventDescr_t& descr, id_t event_id,
-    [[maybe_unused]] std::atomic<id_t>& global_id_ref, watch_version::Stopwatch watch);
+    [[maybe_unused]] std::atomic<id_t>& global_id_ref, uint64_t start_time);
 
   virtual ~EventBase() = default;
 
-  [[nodiscard]] virtual auto effective_start() const -> uint64_t { return watch.get_start(); }
+  [[nodiscard]] virtual auto effective_start() const -> uint64_t { return start_time; }
 
   [[nodiscard]] virtual auto effective_stop() const -> uint64_t {
-    auto impl_stop = watch.get_stop();
+    auto impl_stop = stop_time;
     for (const auto& child : children) {
       impl_stop = std::max(impl_stop, child->effective_stop());
     }
@@ -77,7 +82,7 @@ struct EventBase : EventDescr_t {
   }
 
   [[nodiscard]] virtual uint64_t duration_ns() const {
-    return watch.duration_ns();
+    return stop_time - start_time;
   }
 
   [[nodiscard]] uint64_t duration_us_trunc() const noexcept {
@@ -89,7 +94,7 @@ struct EventBase : EventDescr_t {
   }
 
   [[nodiscard]] virtual auto is_complete() const -> bool {
-    auto complete = watch.is_stopped();
+    auto complete = stopped;
     for (const auto& child : children) {
       complete = complete && child->is_complete();
     }

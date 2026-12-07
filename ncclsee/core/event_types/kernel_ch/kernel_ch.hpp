@@ -1,8 +1,9 @@
 #pragma once
 
+#include <atomic>
+
 #include "ncclsee/core/event_types/base/event_base.hpp"
 #include "ncclsee/core/version.hpp"
-#include "ncclsee/utils/utils.hpp"
 
 namespace ncclsee::core {
 struct KernelCh final : EventBase {
@@ -13,8 +14,8 @@ struct KernelCh final : EventBase {
   uint64_t ptimer_stop;
 
   KernelCh(EventDescr_t& descr, id_t event_id,
-    [[maybe_unused]] std::atomic<id_t>& global_id_ref, watch_version::Stopwatch watch)
-      : EventBase(descr, event_id, global_id_ref, watch),
+    [[maybe_unused]] std::atomic<id_t>& global_id_ref, uint64_t start_time)
+      : EventBase(descr, event_id, global_id_ref, start_time),
         ptimer_start(descr.kernelCh.pTimer),
         ptimer_stop(0) {}
 
@@ -25,7 +26,7 @@ struct KernelCh final : EventBase {
     // Therefore, we simply assume the start time to be the parent's finish
     // time (as the parent finishes when the kernel is queued).
     // TODO: If API v8 and GpuCpuClock sync active, this should be just ptimer_start
-    return static_cast<EventBase*>(parentObj)->watch.get_stop();
+    return static_cast<EventBase*>(parentObj)->stop_time;
   }
 
   [[nodiscard]] auto effective_stop() const -> uint64_t override {

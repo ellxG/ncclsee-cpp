@@ -11,11 +11,11 @@ auto CeCollective::runtime() const -> uint64_t {
   // CeCollectives do sync before being stopped, so simple start- stop should give accurate
   // timings(?) TODO To get pure runtime of data movement track stop of first sync and start of
   // second sync (?)
-  if (watch.is_stopped()) { // not stopped yet
+  if (!stopped) { // not stopped yet
     return 0.0;
   }
 
-  return watch.duration_ns();
+  return duration_ns();
 }
 
 // Optional but highly recommended for CE profiling: Compute the overlap efficiency TODO

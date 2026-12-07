@@ -3,10 +3,10 @@
 #include <nccl/profiler.h>
 
 #include "ncclsee/utils/logger.hpp"
-#include "ncclsee/v7/event_types/kernel_phase/kernel_phase.hpp"
+#include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 
 
-namespace ncclsee::v7::kernel_phase {
+namespace ncclsee::core::kernel_phase {
 inline ncclResult_t event_stop(void* eHandle) {
   NCCLSEE_LOG_DEBUG("Event stop for kernel Phase");
 

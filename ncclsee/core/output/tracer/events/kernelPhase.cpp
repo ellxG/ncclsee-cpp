@@ -1,7 +1,7 @@
 #include "ncclsee/core/output/tracer/events/common.hpp"
-#include "ncclsee/v7/output/tracer/tracer.hpp"
+#include "ncclsee/core/output/tracer/tracer.hpp"
 
-namespace ncclsee::v7::tracer {
+namespace ncclsee::core::tracer {
 namespace { // translation unit local
 const char* phaseToString(const int kernelPhase) {
   switch (kernelPhase) {
@@ -47,14 +47,14 @@ void Tracer::write(const KernelPhase* event, FILE* file) const {
     {"name", phaseToString(event->kernelPhase.phaseId)},
     {"cat", "KERNEL_PHASE"},
     {"ph", "X"},
-    {"ts", start_us},
     {"dur", event->runtime() / 1000ULL},
     {"pid", utils::getpid()},
     {"tid", utils::gettid() * 100 + (event->kernelPhase.channelId * 2) + 1},
-    {"args", std::move(args)},
+    {"args", std::move(args),
+     {"ts", start_us}},
 };
 
   fprintf(file, "\t%s,\n", phase_trace.dump().c_str());
 }
 
-}  // namespace ncclsee::v7::tracer
+}  // namespace ncclsee::core::tracer
