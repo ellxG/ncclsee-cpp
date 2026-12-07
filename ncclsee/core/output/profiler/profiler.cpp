@@ -59,7 +59,7 @@ void Profiler::add_entry(const P2P* p2p) {
 
 void Profiler::add_entry(const EventBase* event) {
   // static_cast is safe here (logic)
-  switch (event->type) {
+  switch (static_cast<uint64_t>(event->type)) {
     case ncclProfileGroup:
       add_entry(static_cast<const Group*>(event));
       break;
@@ -85,18 +85,22 @@ void Profiler::add_entry(const Group *group) {
 }
 
 void Profiler::add_entry(const CeCollective* ce_coll) {
-  add_entry(Key{
-      .comm_name = info_.comm_name,
-      .commId = info_.commId,
-      .n_nodes = info_.n_nodes,
-      .n_ranks = info_.n_ranks,
-      .operation = ce_coll->ceColl.func,
-      .count = ce_coll->ceColl.count,
-      .datatype = ce_coll->ceColl.datatype},
-            Value{
-      .n_operations = 1,
-      .seconds = ce_coll->runtime()}
-  );
+  std::invoke([&]<typename T>(const T* e) {
+    if constexpr (HasCeColl<T>) {
+      add_entry(Key{
+          .comm_name = info_.comm_name,
+          .commId = info_.commId,
+          .n_nodes = info_.n_nodes,
+          .n_ranks = info_.n_ranks,
+          .operation = e->ceColl.func,
+          .count = e->ceColl.count,
+          .datatype = e->ceColl.datatype},
+                Value{
+          .n_operations = 1,
+          .seconds = e->runtime()}
+      );
+    }
+  }, ce_coll);
 }
 
 } // namespace ncclsee::core::profiler

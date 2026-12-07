@@ -13,10 +13,16 @@ struct KernelPhase final : EventBase {
   uint64_t ptimer_stop;
   uint8_t phaseId;
 
-  KernelPhase(EventDescr_t& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref,
+  template <typename Descr = EventDescr_t>
+  KernelPhase(Descr& descr, id_t event_id, [[maybe_unused]] std::atomic<id_t>& global_id_ref,
               uint64_t start_time)
-      : EventBase(descr, event_id, global_id_ref, start_time), ptimer_start(descr.kernelPhase.pTimer), ptimer_stop(0),
-        phaseId(descr.kernelPhase.phaseId) {}
+      : EventBase(descr, event_id, global_id_ref, start_time), ptimer_start(0), ptimer_stop(0),
+        phaseId(0) {
+    if constexpr (HasKernelPhase<Descr>) {
+      ptimer_start = descr.kernelPhase.pTimer;
+      phaseId = descr.kernelPhase.phaseId;
+    }
+  }
 
   [[nodiscard]] auto effective_start() const -> uint64_t override {
     if (phaseId == 0) { // first Phase takes same start as parent KernelCh

@@ -6,32 +6,22 @@
 
 #include "nccl/profiler.h"
 
-// FIXME(API version decoupling): v4-v6 currently reuse v7_t descriptors internally so core
-// compiles without version macros (v4-v6 adapters widen descriptors at entry).
-// Option: Replace by decoupling EventBase/event_types from inheriting EventDescr_t.
-
 #if NCCL_PROFILER_VERSION == 8
   #define NCCL_PROFILER_SYMBOL ncclProfiler_v8
-#elif NCCL_PROFILER_VERSION <= 7
+#elif NCCL_PROFILER_VERSION == 7
   #define NCCL_PROFILER_SYMBOL ncclProfiler_v7
+#elif NCCL_PROFILER_VERSION == 6
+  #define NCCL_PROFILER_SYMBOL ncclProfiler_v6
+#elif NCCL_PROFILER_VERSION == 5
+  #define NCCL_PROFILER_SYMBOL ncclProfiler_v5
+#elif NCCL_PROFILER_VERSION == 4
+  #define NCCL_PROFILER_SYMBOL ncclProfiler_v4
 #else
   #error "Unsupported NCCL_PROFILER_VERSION"
 #endif
 
 namespace ncclsee {
 
-#if NCCL_PROFILER_VERSION == 8
-  using Profiler_t = ncclProfiler_v8_t;
-  using EventDescr_t = ncclProfilerEventDescr_v8_t;
-  using EventStateArgs_t = ncclProfilerEventStateArgs_v8_t;
-  using Config_t = ncclProfilerConfig_v8_t;
-#elif NCCL_PROFILER_VERSION >= 4 && NCCL_PROFILER_VERSION <= 7
-  using Profiler_t = ncclProfiler_v7_t;
-  using EventDescr_t = ncclProfilerEventDescr_v7_t;
-  using EventStateArgs_t = ncclProfilerEventStateArgs_v7_t;
-#endif
-
-/*
 #if NCCL_PROFILER_VERSION == 8
   using Profiler_t = ncclProfiler_v8_t;
   using EventDescr_t = ncclProfilerEventDescr_v8_t;
@@ -54,6 +44,12 @@ namespace ncclsee {
   using EventDescr_t = ncclProfilerEventDescr_v4_t;
   using EventStateArgs_t = ncclProfilerEventStateArgs_v4_t;
 #endif
-*/
+
+// TODO: Used for more robust versioning, see tracer/kernel_phase.cpp
+template <typename T>
+concept HasCeColl = requires(const T& d) { d.ceColl; };
+
+template <typename T>
+concept HasKernelPhase = requires(const T& d) { d.kernelPhase; };
 
 } // namespace ncclsee
