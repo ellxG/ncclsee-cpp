@@ -32,7 +32,19 @@ add_library(ncclsee SHARED
         ncclsee/core/event_types/collective/collective.cpp
 )
 
-if(NCCL_PROFILER_VERSION STREQUAL "7")
+if(NCCL_PROFILER_VERSION STREQUAL "4")
+    target_sources(ncclsee PRIVATE
+            ncclsee/v4/ncclsee-v4.cpp
+    )
+elseif(NCCL_PROFILER_VERSION STREQUAL "5")
+    target_sources(ncclsee PRIVATE
+            ncclsee/v5/ncclsee-v5.cpp
+    )
+elseif(NCCL_PROFILER_VERSION STREQUAL "6")
+    target_sources(ncclsee PRIVATE
+            ncclsee/v6/ncclsee-v6.cpp
+    )
+elseif(NCCL_PROFILER_VERSION STREQUAL "7")
     target_sources(ncclsee PRIVATE
             ncclsee/v7/ncclsee-v7.cpp
     )
@@ -41,7 +53,7 @@ elseif(NCCL_PROFILER_VERSION STREQUAL "8")
             ncclsee/v8/ncclsee-v8.cpp
     )
 else()
-    message(FATAL_ERROR "Unsupported NCCL_PROFILER_VERSION: '${NCCL_PROFILER_VERSION}'. Expected 7 or 8.")
+    message(FATAL_ERROR "Unsupported NCCL_PROFILER_VERSION: '${NCCL_PROFILER_VERSION}'. Expected 4, 5, 6, 7, or 8.")
 endif()
 
 target_compile_definitions(ncclsee PUBLIC "NCCL_PROFILER_VERSION=${NCCL_PROFILER_VERSION}")

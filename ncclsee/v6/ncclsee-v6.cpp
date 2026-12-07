@@ -1,0 +1,229 @@
+#include "ncclsee/v6/ncclsee-v6.hpp"
+
+#include <chrono>
+#include <iostream>
+
+#include "ncclsee/utils/logger.hpp"
+
+#include "ncclsee/core/context.hpp"
+#include "ncclsee/core/event_types/ce_coll/ce_coll_start.hpp"
+#include "ncclsee/core/event_types/ce_coll/ce_coll_stop.hpp"
+#include "ncclsee/core/event_types/collective/collective_start.hpp"
+#include "ncclsee/core/event_types/collective/collective_stop.hpp"
+#include "ncclsee/core/event_types/group/group_start.hpp"
+#include "ncclsee/core/event_types/group/group_stop.hpp"
+#include "ncclsee/core/event_types/kernel_ch/kernel_ch_record.hpp"
+#include "ncclsee/core/event_types/kernel_ch/kernel_ch_start.hpp"
+#include "ncclsee/core/event_types/kernel_ch/kernel_ch_stop.hpp"
+#include "ncclsee/core/event_types/p2p/p2p_start.hpp"
+#include "ncclsee/core/event_types/p2p/p2p_stop.hpp"
+#include "ncclsee/core/event_types/proxy/proxy_record.hpp"
+#include "ncclsee/core/event_types/proxy/proxy_start.hpp"
+#include "ncclsee/core/event_types/proxy/proxy_stop.hpp"
+
+ncclProfiler_v6_t ncclProfiler_v6 = {.name = ncclsee::v6::plugin_name,
+                                     .init = ncclsee::v6::init,
+                                     .startEvent = ncclsee::v6::event_start,
+                                     .stopEvent = ncclsee::v6::event_stop,
+                                     .recordEventState = ncclsee::v6::event_record,
+                                     .finalize = ncclsee::v6::finalize};
+
+namespace ncclsee::v6 {
+static constexpr auto defaultEActivationMask =
+    ncclProfileColl | ncclProfileP2p | ncclProfileKernelCh;
+
+static time_point_t start_time;
+
+ncclResult_t init(void** context, uint64_t commId, int* eActivationMask, const char* commName,
+                  int nNodes, int nranks, int rank, ncclDebugLogger_t logfn) {
+  start_time = time_point_t::clock::now();
+
+  NCCLSEE_LOG_INFO("Initialization started");
+
+  NCCLSEE_LOG_INFO("Communicator \"{}\" (ID: {}) with {} nodes, {} ranks, rank {}",
+                   commName ? commName : "unknown", commId, nNodes, nranks, rank);
+
+  static std::once_flag init_flag;
+  std::call_once(init_flag, [&]() {
+    const char* str = getenv("NCCL_PROFILE_EVENT_MASK");
+    __atomic_store_n(eActivationMask, str ? atoi(str) : defaultEActivationMask, __ATOMIC_RELAXED);
+  });
+
+  NCCLSEE_LOG_INFO("Event activation mask set to {}", *eActivationMask);
+
+  NCCLSEE_LOG_DEBUG("Collective profiling is enabled: {}",
+                    (*eActivationMask & ncclProfileColl) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("P2P profiling is enabled: {}",
+                    (*eActivationMask & ncclProfileP2p) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Proxy operation profiling is enabled: {}",
+                    (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Copy Engine Collective profiling is enabled: {}",
+                    (*eActivationMask & ncclProfileCeColl) ? "yes" : "no");
+
+  *context = new core::Context(Metadata(commName, commId, nNodes, nranks));
+  if (!*context) {
+    NCCLSEE_LOG_ERROR("Failed to allocate context");
+    return ncclSystemError;
+  }
+
+  NCCLSEE_LOG_INFO("Initialized successfully");
+
+  return ncclSuccess;
+}
+
+ncclResult_t finalize(void* context) {
+  const auto end_time = time_point_t::clock::now();
+
+  const auto duration = std::chrono::duration<double>(end_time - start_time).count();
+
+  NCCLSEE_LOG_INFO("Finalizing after {} seconds", duration);
+
+  if (context) {
+    delete static_cast<core::Context*>(context);
+  } else {
+    NCCLSEE_LOG_ERROR("Finalize called with null context");
+    return ncclInvalidUsage;
+  }
+
+  NCCLSEE_LOG_INFO("Shutdown complete");
+
+  return ncclSuccess;
+}
+
+ncclResult_t event_start(void* context, void** eHandle, ncclProfilerEventDescr_v6_t* eDescr) {
+  NCCLSEE_LOG_TRACE("Event start for type {}", core::type_to_str(eDescr->type));
+  *eHandle = nullptr;
+
+  uint64_t start_time = utils::measure_time_ns();
+
+  switch (eDescr->type) {
+    case ncclProfileGroupApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support GroupApi event_types");
+      return ncclSuccess;
+    case ncclProfileCollApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CollApi event_types");
+      return ncclSuccess;
+    case ncclProfileP2pApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support P2pApi event_types");
+      return ncclSuccess;
+    case ncclProfileGroup:
+      return core::group::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileColl:
+      return core::collectives::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileP2p:
+      return core::p2p::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileProxyOp:
+    case ncclProfileProxyStep:
+    case ncclProfileProxyCtrl:
+      return core::proxy::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileKernelCh:
+      return core::kernel::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileNetPlugin:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support netPlugin event_types");
+      return ncclSuccess;
+    case ncclProfileKernelLaunch:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support KernelLaunch event_types");
+      return ncclSuccess;
+    case ncclProfileCeColl:
+      return core::ce_collectives::event_start(context, eHandle, eDescr, start_time);
+    case ncclProfileCeSync:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CeSync event_types");
+      return ncclSuccess;
+    case ncclProfileCeBatch:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CeBatch event_types");
+      return ncclSuccess;
+    default:
+      NCCLSEE_LOG_ERROR("Event start called with unknown type: {}", eDescr->type);
+      return ncclInvalidUsage; // Unsupported event type
+  }
+}
+
+ncclResult_t event_stop(void* eHandle) {
+  if (eHandle == nullptr) {
+    NCCLSEE_LOG_TRACE("Event stop  called with NULL handle");
+    return ncclSuccess;
+  }
+  auto* event = static_cast<core::EventBase*>(eHandle);
+
+  NCCLSEE_LOG_TRACE("Event stop for type {}", core::type_to_str(event->type));
+
+  event->stop_time = utils::measure_time_ns();
+  event->stopped = true;
+
+  switch (event->type) {
+    case ncclProfileGroup:
+      return core::group::event_stop(eHandle);
+    case ncclProfileColl:
+      return core::collectives::event_stop(eHandle);
+    case ncclProfileP2p:
+      return core::p2p::event_stop(eHandle);
+    case ncclProfileProxyOp:
+    case ncclProfileProxyStep:
+    case ncclProfileProxyCtrl:
+      return core::proxy::event_stop(eHandle);
+    case ncclProfileKernelCh:
+      return core::kernel::event_stop(eHandle);
+    case ncclProfileNetPlugin:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support netPlugin event_types");
+      return ncclSuccess;
+    case ncclProfileGroupApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support GroupApi event_types");
+      return ncclSuccess;
+    case ncclProfileCollApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CollApi event_types");
+      return ncclSuccess;
+    case ncclProfileP2pApi:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support P2pApi event_types");
+      return ncclSuccess;
+    case ncclProfileKernelLaunch:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support KernelLaunch event_types");
+      return ncclSuccess;
+    case ncclProfileCeColl:
+      return core::ce_collectives::event_stop(eHandle);
+    case ncclProfileCeSync:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CeSync event_types");
+      return ncclSuccess;
+    case ncclProfileCeBatch:
+      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CeBatch event_types");
+      return ncclSuccess;
+    default:
+      NCCLSEE_LOG_ERROR("Event stop called with unknown type: {}", event->type);
+      return ncclInvalidUsage; // Unsupported event type
+  }
+}
+
+ncclResult_t event_record(void* eHandle, const ncclProfilerEventState_v6_t eState,
+                          ncclProfilerEventStateArgs_v6_t* eStateArgs) {
+  if (eHandle == nullptr) {
+    NCCLSEE_LOG_TRACE("Event record called with NULL handle");
+    return ncclSuccess;
+  }
+  auto* event = static_cast<core::EventBase*>(eHandle);
+
+  NCCLSEE_LOG_TRACE("Event record received for event of type {}", core::type_to_str(event->type));
+
+  switch (event->type) {
+    case ncclProfileGroup:
+      NCCLSEE_LOG_WARN("Received event_record for Group, which is not supported");
+      return ncclSuccess;
+    case ncclProfileColl:
+      NCCLSEE_LOG_WARN("Received event_record for Collective, which is not supported");
+      return ncclSuccess;
+    case ncclProfileP2p:
+      NCCLSEE_LOG_WARN("Received event_record for P2P, which is not supported");
+      return ncclSuccess;
+    case ncclProfileKernelCh:
+      return core::kernel::event_record(eHandle, eState, eStateArgs);
+    case ncclProfileProxyOp:
+    case ncclProfileProxyStep:
+    case ncclProfileProxyCtrl:
+      return core::proxy::event_record(eHandle, eState, eStateArgs);
+    case ncclProfileNetPlugin:
+      NCCLSEE_LOG_WARN("Received event_record for NetPlugin, which is not supported");
+      return ncclSuccess;
+    default:
+      NCCLSEE_LOG_ERROR("Event record called with unknown type: {}", event->type);
+      return ncclInvalidUsage; // Unsupported event type
+  }
+}
+} // namespace ncclsee::v6
