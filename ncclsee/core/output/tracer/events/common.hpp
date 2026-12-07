@@ -29,8 +29,8 @@ namespace ncclsee::core::tracer {
       const nlohmann::json standard_args = {
         {"opId", event->global_id},
         {"rank", event->rank},
-        {"start_us_raw", align_to_system_clock(event->start_time)},
-        {"stop_us_raw", align_to_system_clock(event->stop_time)},
+        {"start_ns_raw", align_to_system_clock(event->start_time)},
+        {"stop_ns_raw", align_to_system_clock(event->stop_time)},
         {"eventDur_us", event->duration_us_trunc()},
         {"runtime_us", event->runtime() / 1000ULL}};
       args.merge_patch(standard_args);

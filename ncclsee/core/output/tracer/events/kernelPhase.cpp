@@ -50,9 +50,8 @@ void Tracer::write(const KernelPhase* event, FILE* file) const {
     {"dur", event->runtime() / 1000ULL},
     {"pid", utils::getpid()},
     {"tid", utils::gettid() * 100 + (event->kernelPhase.channelId * 2) + 1},
-    {"args", std::move(args),
-     {"ts", start_us}},
-};
+    {"ts", start_us},
+    {"args", std::move(args)}};
 
   fprintf(file, "\t%s,\n", phase_trace.dump().c_str());
 }

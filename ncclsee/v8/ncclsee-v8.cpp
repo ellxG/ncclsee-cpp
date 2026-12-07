@@ -37,6 +37,14 @@ static constexpr auto defaultEActivationMask =
 
 static time_point_t start_time;
 
+static uint64_t resolve_ts(const ncclProfilerEventDescr_v8_t* eDescr) noexcept {
+  if (eDescr && eDescr->tsCpu != NCCL_PROFILER_TS_NONE) {
+    return eDescr->tsCpu;
+  }
+  return utils::measure_time_ns();
+}
+
+
 ncclResult_t init(void** context, uint64_t commId, int* eActivationMask, const char* commName,
                   int nNodes, int nranks, int rank, ncclDebugLogger_t logfn,
                   ncclProfilerConfig_v8_t* config) {
@@ -47,7 +55,10 @@ ncclResult_t init(void** context, uint64_t commId, int* eActivationMask, const c
   NCCLSEE_LOG_INFO("Communicator \"{}\" (ID: {}) with {} nodes, {} ranks, rank {}",
                commName ? commName : "unknown", commId, nNodes, nranks, rank);
 
-  config->cpuClock = ncclProfilerCpuClockMonotonic; // activate NCCL's timestamps
+  if (config) {
+    config->cpuClock = ncclProfilerCpuClockMonotonic; // activate NCCL's timestamps
+  }
+
 
   static std::once_flag init_flag;
   std::call_once(init_flag, [&]() {
@@ -102,7 +113,7 @@ ncclResult_t event_start(void* context, void** eHandle, ncclProfilerEventDescr_v
   NCCLSEE_LOG_TRACE("Event start for type {}", core::type_to_str(eDescr->type));
   *eHandle = nullptr;
 
-  uint64_t start_time = eDescr->tsCpu;
+  uint64_t start_time = resolve_ts(eDescr);
 
   switch (eDescr->type) {
     case ncclProfileGroupApi:
@@ -157,7 +168,7 @@ ncclResult_t event_stop(void* eHandle, ncclProfilerEventDescr_v8_t* eDescr) {
 
   NCCLSEE_LOG_TRACE("Event stop for type {}", core::type_to_str(event->type));
 
-  event->stop_time = eDescr->tsCpu;
+  event->stop_time = resolve_ts(eDescr);
   event->stopped = true;
 
   switch (event->type) {

@@ -26,7 +26,7 @@ inline ncclResult_t event_start_proxyOp(void* context, void** eHandle,
   }
 
   NCCLSEE_LOG_DEBUG("Event ProxyOp started (rank: {}, op. id: {}, channel ID: {}).", event->rank,
-                event->global_id, event->kernelCh.channelId);
+                event->global_id, event->proxyOp.channelId);
 
   event->report_parent();
 
@@ -49,8 +49,8 @@ inline ncclResult_t event_start_proxyStep(void* context, void** eHandle,
     return ncclSuccess;
   }
 
-  NCCLSEE_LOG_DEBUG("Event kernel started (rank: {}, op. id: {}, channel ID: {}).", event->rank,
-                event->global_id, event->kernelCh.channelId);
+  NCCLSEE_LOG_DEBUG("Event Proxy Step started (rank: {}, op. id: {}, Step: {}).", event->rank,
+                event->global_id, event->proxyStep.step);
 
   event->report_parent();
 

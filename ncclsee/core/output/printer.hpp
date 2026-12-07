@@ -67,6 +67,7 @@ public:
         profiler_output_file_(std::move(profiler_output_file)){}
 
   void write_event(const EventBase* event) {
+    //TODO: guard against data race?
     if (mode_ == OutputMode::Profiler or mode_ == OutputMode::Full) {
       write_event_profiler(event);
     }

@@ -25,8 +25,8 @@ inline ncclResult_t event_start(void* context, void** eHandle,
     return ncclSuccess;
   }
 
-  NCCLSEE_LOG_DEBUG("Event kernel started (rank: {}, op. id: {}, channel ID: {}).", event->rank,
-                event->global_id, event->kernelCh.channelId);
+  NCCLSEE_LOG_DEBUG("Event kernel started (rank: {}, op. id: {}, phase ID: {}).", event->rank,
+                event->global_id, event->kernelPhase.phaseId);
 
   event->report_parent();
 

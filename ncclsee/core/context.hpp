@@ -1,20 +1,18 @@
 #pragma once
 
-
-
 #include <atomic>
 #include <memory>
 
 #include "ncclsee/core/output/output.hpp"
 #include "ncclsee/core/output/printer.hpp"
 
-#include "ncclsee/core/event_types/event_factory.hpp"
-#include "ncclsee/core/event_types/event_registry.hpp"
+#include "ncclsee/core/event_factory.hpp"
+#include "ncclsee/core/event_registry.hpp"
 
+#include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
 #include "ncclsee/core/event_types/p2p/p2p.hpp"
-#include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
