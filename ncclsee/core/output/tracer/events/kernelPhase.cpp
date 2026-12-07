@@ -1,3 +1,5 @@
+#include <functional>
+
 #include "ncclsee/core/output/tracer/events/common.hpp"
 #include "ncclsee/core/output/tracer/tracer.hpp"
 
@@ -30,30 +32,34 @@ int64_t phaseOffsetUs(int phaseId) {
 } // namespace
 
 void Tracer::write(const KernelPhase* event, FILE* file) const {
-  nlohmann::json args = {
-    {"channelId", event->kernelPhase.channelId},
-    {"phaseId", event->kernelPhase.phaseId},
-    {"pTimerStart", event->ptimer_start},
-    {"pTimerEnd", event->ptimer_stop},
-};
+  std::invoke([&]<typename T>(const T* e) {   //TODO: concept defined in version.hpp
+    if constexpr (HasKernelPhase<T>) {
+      nlohmann::json args = {
+        {"channelId", e->kernelPhase.channelId},
+        {"phaseId", e->kernelPhase.phaseId},
+        {"pTimerStart", e->ptimer_start},
+        {"pTimerEnd", e->ptimer_stop},
+      };
 
-  // Adjacent kernelPhases have the exact same end/start time.
-  // Offset by -1/0/+1 us after dividing for better viewer compatibility (e.g., PerfettoUI).
-  const int64_t start_us =
-      static_cast<int64_t>(align_to_system_clock(event->effective_start()) / 1000ULL) +
-      phaseOffsetUs(event->kernelPhase.phaseId);
+      // Adjacent kernelPhases have the exact same end/start time.
+      // Offset by -1/0/+1 us after dividing for better viewer compatibility (e.g., PerfettoUI).
+      const int64_t start_us =
+          static_cast<int64_t>(align_to_system_clock(e->effective_start()) / 1000ULL) +
+          phaseOffsetUs(e->kernelPhase.phaseId);
 
-  const nlohmann::json phase_trace = {
-    {"name", phaseToString(event->kernelPhase.phaseId)},
-    {"cat", "KERNEL_PHASE"},
-    {"ph", "X"},
-    {"dur", event->runtime() / 1000ULL},
-    {"pid", utils::getpid()},
-    {"tid", utils::gettid() * 100 + (event->kernelPhase.channelId * 2) + 1},
-    {"ts", start_us},
-    {"args", std::move(args)}};
+      const nlohmann::json phase_trace = {
+        {"name", phaseToString(e->kernelPhase.phaseId)},
+        {"cat", "KERNEL_PHASE"},
+        {"ph", "X"},
+        {"dur", e->runtime() / 1000ULL},
+        {"pid", utils::getpid()},
+        {"tid", utils::gettid() * 100 + (e->kernelPhase.channelId * 2) + 1},
+        {"ts", start_us},
+        {"args", std::move(args)}};
 
-  fprintf(file, "\t%s,\n", phase_trace.dump().c_str());
+      fprintf(file, "\t%s,\n", phase_trace.dump().c_str());
+    }
+  }, event);
 }
 
 }  // namespace ncclsee::core::tracer

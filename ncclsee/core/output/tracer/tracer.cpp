@@ -6,7 +6,7 @@ namespace ncclsee::core::tracer {
 void Tracer::write(const EventBase* event, FILE* file) const {
   NCCLSEE_LOG_TRACE("Writing event of type: {}", type_to_str(event->type));
   // static_cast is safe here (logic)
-  switch (event->type) {
+  switch (static_cast<uint64_t>(event->type)) {
     case ncclProfileGroup:
       write(static_cast<const Group*>(event), file);
       break;

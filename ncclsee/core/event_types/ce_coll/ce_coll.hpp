@@ -5,6 +5,8 @@
 
 namespace ncclsee::core {
 
+
+//FIXME: This currently just tracks the enqueuing time, which is meaningless
 struct CeCollective final : EventBase {
   using EventBase::EventBase;
 

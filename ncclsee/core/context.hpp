@@ -27,6 +27,7 @@ struct Context {
 
   std::atomic<id_t> next_op_id{0}; // Next operation ID to assign
 
+  // TODO: dont allocate unusable buffers (?) (e.g. v4 cant use CeCollectives anyways)
   // Registries use a pre-allocated pool
   EventRegistry<Group> groupFactory;
   EventRegistry<Collective> collFactory;
