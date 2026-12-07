@@ -58,18 +58,19 @@ void Profiler::add_entry(const P2P* p2p) {
 }
 
 void Profiler::add_entry(const EventBase* event) {
+  // static_cast is safe here (logic)
   switch (event->type) {
     case ncclProfileGroup:
-      add_entry(dynamic_cast<const Group*>(event));
+      add_entry(static_cast<const Group*>(event));
       break;
     case ncclProfileColl:
-      add_entry(dynamic_cast<const Collective*>(event));
+      add_entry(static_cast<const Collective*>(event));
       break;
     case ncclProfileP2p:
-      add_entry(dynamic_cast<const P2P*>(event));
+      add_entry(static_cast<const P2P*>(event));
       break;
     case ncclProfileCeColl:
-      add_entry(dynamic_cast<const CeCollective*>(event));
+      add_entry(static_cast<const CeCollective*>(event));
       break;
     default:
 

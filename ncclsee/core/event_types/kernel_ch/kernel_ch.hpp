@@ -43,7 +43,7 @@ struct KernelCh final : EventBase {
                    ptimer_start, ptimer_stop);
       // if there is a problem with ptimer values
       // fallback to CPU timers (imprecise, but better than nothing)
-      // TODO: The fallback is bad especially in newer NCCL version or v8 API -> fallback to 1
+      // TODO: The CPU fallback is bad especially in newer NCCL version or v8 API -> fallback to 1
       return 1;
     }
     return ptimer_stop - ptimer_start;
