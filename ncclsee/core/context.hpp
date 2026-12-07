@@ -1,5 +1,7 @@
 #pragma once
 
+#include "event_types/ce_coll/ce_coll.hpp"
+
 #include <atomic>
 #include <memory>
 
