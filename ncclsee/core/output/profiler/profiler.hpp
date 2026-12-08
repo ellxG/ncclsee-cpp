@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 
 namespace ncclsee::core {
 

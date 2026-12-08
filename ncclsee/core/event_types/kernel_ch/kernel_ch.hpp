@@ -2,7 +2,7 @@
 
 #include <atomic>
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/version.hpp"
 
 namespace ncclsee::core {

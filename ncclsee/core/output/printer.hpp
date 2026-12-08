@@ -3,9 +3,9 @@
 #include <filesystem>
 #include <memory>
 
-#include "ncclsee/core/output/tracer/tracer.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/output/profiler/profiler.hpp"
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/output/tracer/tracer.hpp"
 
 namespace ncclsee::core::output {
 

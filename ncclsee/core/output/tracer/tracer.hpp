@@ -6,12 +6,16 @@
 #include "ncclsee/utils/types.hpp"
 #include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
+#include "ncclsee/core/event_types/coll_api/coll_api.hpp"
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
+#include "ncclsee/core/event_types/group_api/group_api.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
+#include "ncclsee/core/event_types/kernel_launch/kernel_launch.hpp"
 #include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 #include "ncclsee/core/event_types/p2p/p2p.hpp"
+#include "ncclsee/core/event_types/p2p_api/p2p_api.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_op.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_step.hpp"
@@ -81,6 +85,9 @@ public:
                     const nlohmann::json& extra_args, pid_t tid_adjusted) const;
 
   void write(const EventBase* event, FILE* file) const;
+  void write(const GroupApi* event, FILE* file) const;
+  void write(const CollApi* event, FILE* file) const;
+  void write(const P2PApi* event, FILE* file) const;
   void write(const Group* event, FILE* file) const;
   void write(const Collective* event, FILE* file) const;
   void write(const P2P* event, FILE* file) const;
@@ -88,6 +95,7 @@ public:
   void write(const ProxyStep* event, FILE* file) const;
   void write(const ProxyCtrl* event, FILE* file) const;
   void write(const KernelCh* event, FILE* file) const;
+  void write(const KernelLaunch* event, FILE* file) const;
   void write(const KernelPhase* event, FILE* file) const;
 
   Tracer() = delete;

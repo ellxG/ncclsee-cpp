@@ -8,15 +8,23 @@
 #include "ncclsee/core/context.hpp"
 #include "ncclsee/core/event_types/ce_coll/ce_coll_start.hpp"
 #include "ncclsee/core/event_types/ce_coll/ce_coll_stop.hpp"
+#include "ncclsee/core/event_types/coll_api/coll_api_start.hpp"
+#include "ncclsee/core/event_types/coll_api/coll_api_stop.hpp"
 #include "ncclsee/core/event_types/collective/collective_start.hpp"
 #include "ncclsee/core/event_types/collective/collective_stop.hpp"
 #include "ncclsee/core/event_types/group/group_start.hpp"
 #include "ncclsee/core/event_types/group/group_stop.hpp"
+#include "ncclsee/core/event_types/group_api/group_api_start.hpp"
+#include "ncclsee/core/event_types/group_api/group_api_stop.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch_record.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch_start.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch_stop.hpp"
+#include "ncclsee/core/event_types/kernel_launch/kernel_launch_start.hpp"
+#include "ncclsee/core/event_types/kernel_launch/kernel_launch_stop.hpp"
 #include "ncclsee/core/event_types/p2p/p2p_start.hpp"
 #include "ncclsee/core/event_types/p2p/p2p_stop.hpp"
+#include "ncclsee/core/event_types/p2p_api/p2p_api_start.hpp"
+#include "ncclsee/core/event_types/p2p_api/p2p_api_stop.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_record.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_start.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_stop.hpp"
@@ -117,14 +125,11 @@ ncclResult_t event_start(void* context, void** eHandle, ncclProfilerEventDescr_v
 
   switch (eDescr->type) {
     case ncclProfileGroupApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support GroupApi event_types");
-      return ncclSuccess;
+      return core::group_api::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileCollApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CollApi event_types");
-      return ncclSuccess;
+      return core::coll_api::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileP2pApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support P2pApi event_types");
-      return ncclSuccess;
+      return core::p2p_api::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileGroup:
       return core::group::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileColl:
@@ -141,8 +146,7 @@ ncclResult_t event_start(void* context, void** eHandle, ncclProfilerEventDescr_v
       NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support netPlugin event_types");
       return ncclSuccess;
     case ncclProfileKernelLaunch:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support KernelLaunch event_types");
-      return ncclSuccess;
+      return core::kernel_launch::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileCeColl:
       return core::ce_collectives::event_start(context, eHandle, eDescr, start_time);
     case ncclProfileCeSync:
@@ -188,17 +192,13 @@ ncclResult_t event_stop(void* eHandle, ncclProfilerEventDescr_v8_t* eDescr) {
       NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support netPlugin event_types");
       return ncclSuccess;
     case ncclProfileGroupApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support GroupApi event_types");
-      return ncclSuccess;
+      return core::group_api::event_stop(eHandle);
     case ncclProfileCollApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support CollApi event_types");
-      return ncclSuccess;
+      return core::coll_api::event_stop(eHandle);
     case ncclProfileP2pApi:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support P2pApi event_types");
-      return ncclSuccess;
+      return core::p2p_api::event_stop(eHandle);
     case ncclProfileKernelLaunch:
-      NCCLSEE_LOG_WARN("NCCLSEE Profiler does not support KernelLaunch event_types");
-      return ncclSuccess;
+      return core::kernel_launch::event_stop(eHandle);
     case ncclProfileCeColl:
       return core::ce_collectives::event_stop(eHandle);
     case ncclProfileCeSync:
@@ -226,6 +226,18 @@ ncclResult_t event_record(void* eHandle, const ncclProfilerEventState_v8_t eStat
   NCCLSEE_LOG_TRACE("Event record received for event of type {}", core::type_to_str(event->type));
 
   switch (event->type) {
+    case ncclProfileGroupApi:
+      NCCLSEE_LOG_WARN("Received event_record for GroupApi, which is not supported");
+      return ncclSuccess;
+    case ncclProfileCollApi:
+      NCCLSEE_LOG_WARN("Received event_record for CollApi, which is not supported");
+      return ncclSuccess;
+    case ncclProfileP2pApi:
+      NCCLSEE_LOG_WARN("Received event_record for P2pApi, which is not supported");
+      return ncclSuccess;
+    case ncclProfileKernelLaunch:
+      NCCLSEE_LOG_WARN("Received event_record for KernelLaunch, which is not supported");
+      return ncclSuccess;
     case ncclProfileGroup:
       NCCLSEE_LOG_WARN("Received event_record for Group, which is not supported");
       return ncclSuccess;

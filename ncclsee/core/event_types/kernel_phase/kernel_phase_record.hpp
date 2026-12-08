@@ -4,7 +4,7 @@
 
 #include "ncclsee/utils/logger.hpp"
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/event_types/kernel_phase/kernel_phase.hpp"
 
 namespace ncclsee::core::kernel_phase {

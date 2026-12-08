@@ -52,4 +52,13 @@ concept HasCeColl = requires(const T& d) { d.ceColl; };
 template <typename T>
 concept HasKernelPhase = requires(const T& d) { d.kernelPhase; };
 
+template <typename T>
+concept HasGroupApi = requires(const T& d) { d.groupApi; };
+
+template <typename T>
+concept HasCollApi = requires(const T& d) { d.collApi; };
+
+template <typename T>
+concept HasP2pApi = requires(const T& d) { d.p2pApi; };
+
 } // namespace ncclsee

@@ -10,9 +10,13 @@
 #include "ncclsee/core/event_registry.hpp"
 
 #include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
+#include "ncclsee/core/event_types/coll_api/coll_api.hpp"
 #include "ncclsee/core/event_types/collective/collective.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
+#include "ncclsee/core/event_types/group_api/group_api.hpp"
+#include "ncclsee/core/event_types/kernel_launch/kernel_launch.hpp"
 #include "ncclsee/core/event_types/p2p/p2p.hpp"
+#include "ncclsee/core/event_types/p2p_api/p2p_api.hpp"
 #include "ncclsee/core/event_types/proxy/proxy_ctrl.hpp"
 
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
@@ -34,6 +38,10 @@ struct Context {
   EventRegistry<P2P> p2pFactory;
   EventRegistry<ProxyCtrl> proxyCtrlFactory;
   EventRegistry<CeCollective> CeCollFactory;
+  EventRegistry<CollApi> collApiFactory;
+  EventRegistry<P2PApi> p2pApiFactory;
+  EventRegistry<GroupApi> groupApiFactory;
+  EventRegistry<KernelLaunch> kernelLaunchFactory;
 
   // Factories allocate heap
   EventFactory<KernelCh> kernelChFactory;  //TODO do atomics even make sense for KernelCH?
@@ -41,7 +49,7 @@ struct Context {
   EventFactory<ProxyOp> proxyOpFactory;
   EventFactory<KernelPhase> kernelPhaseFactory;
 
-  //TODO: Net events
+  // TODO: Net events
 
   Context(Metadata info)
   : info(info),
@@ -53,6 +61,10 @@ struct Context {
     p2pFactory(next_op_id, printer),
     proxyCtrlFactory(next_op_id, printer),
     CeCollFactory(next_op_id, printer),
+    collApiFactory(next_op_id, printer),
+    p2pApiFactory(next_op_id, printer),
+    groupApiFactory(next_op_id, printer),
+    kernelLaunchFactory(next_op_id, printer),
 
     kernelChFactory(next_op_id),
     proxyStepFactory(next_op_id),

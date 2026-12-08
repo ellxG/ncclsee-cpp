@@ -2,8 +2,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/context.hpp"
-#include "ncclsee/core/event_types/base/event_base.hpp"
 
 #include "ncclsee/utils/utils.hpp"
 

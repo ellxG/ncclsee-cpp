@@ -16,20 +16,36 @@ add_library(ncclsee SHARED
         ncclsee/core/output/output.cpp
         ncclsee/core/output/profiler/profiler.cpp
         ncclsee/core/output/tracer/tracer.cpp
+        ncclsee/core/output/tracer/events/collApi.cpp
         ncclsee/core/output/tracer/events/collective.cpp
         ncclsee/core/output/tracer/events/group.cpp
+        ncclsee/core/output/tracer/events/groupApi.cpp
         ncclsee/core/output/tracer/events/kernelCh.cpp
+        ncclsee/core/output/tracer/events/kernelLaunch.cpp
         ncclsee/core/output/tracer/events/kernelPhase.cpp
         ncclsee/core/output/tracer/events/p2p.cpp
+        ncclsee/core/output/tracer/events/p2pApi.cpp
         ncclsee/core/output/tracer/events/proxyCtrl.cpp
         ncclsee/core/output/tracer/events/proxyOp.cpp
         ncclsee/core/output/tracer/events/proxyStep.cpp
         ncclsee/utils/logger.cpp
         ncclsee/core/version.hpp
         ncclsee/core/output/printer.cpp
-        ncclsee/core/event_types/base/event_base.cpp
+        ncclsee/core/event_types/event_base.cpp
         ncclsee/core/event_types/ce_coll/ce_coll.cpp
         ncclsee/core/event_types/collective/collective.cpp
+        ncclsee/core/event_types/coll_api/coll_api.hpp
+        ncclsee/core/event_types/coll_api/coll_api_start.hpp
+        ncclsee/core/event_types/coll_api/coll_api_stop.hpp
+        ncclsee/core/event_types/group_api/group_api.hpp
+        ncclsee/core/event_types/group_api/group_api_start.hpp
+        ncclsee/core/event_types/group_api/group_api_stop.hpp
+        ncclsee/core/event_types/kernel_launch/kernel_launch.hpp
+        ncclsee/core/event_types/kernel_launch/kernel_launch_start.hpp
+        ncclsee/core/event_types/kernel_launch/kernel_launch_stop.hpp
+        ncclsee/core/event_types/p2p_api/p2p_api.hpp
+        ncclsee/core/event_types/p2p_api/p2p_api_start.hpp
+        ncclsee/core/event_types/p2p_api/p2p_api_stop.hpp
 )
 
 if(NCCL_PROFILER_VERSION STREQUAL "4")

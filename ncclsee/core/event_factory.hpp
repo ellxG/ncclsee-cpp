@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ncclsee/core/event_types/base/event_base.hpp"
+#include "event_types/event_base.hpp"
 #include "ncclsee/core/output/printer.hpp"
 #include "ncclsee/core/version.hpp"
 

@@ -4,8 +4,8 @@
 
 #include "ncclsee/utils/logger.hpp"
 
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/context.hpp"
-#include "ncclsee/core/event_types/base/event_base.hpp"
 
 namespace ncclsee::core::ce_collectives {
 inline ncclResult_t event_start(void* context, void** eHandle,
