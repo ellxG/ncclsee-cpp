@@ -10,6 +10,7 @@ inline ncclResult_t event_stop(void* eHandle) {
   NCCLSEE_LOG_DEBUG("Event stop for collective");
 
   auto* event = static_cast<CeCollective*>(eHandle);
+  event->enqueue_stop_event();
 
   NCCLSEE_LOG_DEBUG("Event collective stopped (rank: {}, op. id: {}, func: {}, "
                 "count: {}, datatype: {}, children: {}). Duration: "

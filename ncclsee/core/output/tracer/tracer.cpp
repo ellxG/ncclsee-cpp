@@ -1,4 +1,6 @@
 #include "ncclsee/core/output/tracer/tracer.hpp"
+
+#include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
 #include "ncclsee/utils/logger.hpp"
 
 namespace ncclsee::core::tracer {
@@ -39,6 +41,9 @@ void Tracer::write(const EventBase* event, FILE* file) const {
       break;
     case ncclProfileKernelLaunch:
       write(static_cast<const KernelLaunch*>(event), file);
+      break;
+    case ncclProfileCeColl:
+      write(static_cast<const CeCollective*>(event), file);
       break;
     case ncclProfileKernelPhase:
       write(static_cast<const KernelPhase*>(event), file);

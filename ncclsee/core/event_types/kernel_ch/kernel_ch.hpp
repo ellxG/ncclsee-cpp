@@ -25,7 +25,7 @@ struct KernelCh final : EventBase {
     // accordingly (very hard with us precision).
     // Therefore, we simply assume the start time to be the parent's finish
     // time (as the parent finishes when the kernel is queued).
-    // TODO: If API v8 and GpuCpuClock sync active, this should be just ptimer_start
+    // TODO: If API v8 and GpuCpuClock sync active, this should be just ptimer_start (?)
     return static_cast<EventBase*>(parentObj)->stop_time;
   }
 

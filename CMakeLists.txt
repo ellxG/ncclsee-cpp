@@ -32,7 +32,6 @@ add_library(ncclsee SHARED
         ncclsee/core/version.hpp
         ncclsee/core/output/printer.cpp
         ncclsee/core/event_types/event_base.cpp
-        ncclsee/core/event_types/ce_coll/ce_coll.cpp
         ncclsee/core/event_types/collective/collective.cpp
         ncclsee/core/event_types/coll_api/coll_api.hpp
         ncclsee/core/event_types/coll_api/coll_api_start.hpp
@@ -46,6 +45,7 @@ add_library(ncclsee SHARED
         ncclsee/core/event_types/p2p_api/p2p_api.hpp
         ncclsee/core/event_types/p2p_api/p2p_api_start.hpp
         ncclsee/core/event_types/p2p_api/p2p_api_stop.hpp
+        ncclsee/core/output/tracer/events/ceColl.cpp
 )
 
 if(NCCL_PROFILER_VERSION STREQUAL "4")

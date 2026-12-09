@@ -6,9 +6,10 @@
 #include "ncclsee/utils/types.hpp"
 #include "ncclsee/utils/utils.hpp"
 
-#include "ncclsee/core/event_types/event_base.hpp"
+#include "ncclsee/core/event_types/ce_coll/ce_coll.hpp"
 #include "ncclsee/core/event_types/coll_api/coll_api.hpp"
 #include "ncclsee/core/event_types/collective/collective.hpp"
+#include "ncclsee/core/event_types/event_base.hpp"
 #include "ncclsee/core/event_types/group/group.hpp"
 #include "ncclsee/core/event_types/group_api/group_api.hpp"
 #include "ncclsee/core/event_types/kernel_ch/kernel_ch.hpp"
@@ -97,6 +98,7 @@ public:
   void write(const KernelCh* event, FILE* file) const;
   void write(const KernelLaunch* event, FILE* file) const;
   void write(const KernelPhase* event, FILE* file) const;
+  void write(const CeCollective* event, FILE* file) const;
 
   Tracer() = delete;
 
