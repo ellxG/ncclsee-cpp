@@ -21,6 +21,7 @@ struct Key {
   uint64_t commId;
   int n_nodes;
   int n_ranks;
+  std::string_view type;
   std::string_view operation;
   std::size_t count;
   std::string_view datatype;
@@ -35,6 +36,8 @@ struct Key {
     s += ',';
     s += std::to_string(n_nodes);
     s += ',';
+    s += type;
+    s += ',';
     s += operation;
     s += ',';
     s += std::to_string(count);
@@ -44,7 +47,8 @@ struct Key {
   }
 
   friend bool operator==(const Key& lhs, const Key& rhs) {
-    return lhs.operation == rhs.operation && lhs.count == rhs.count && lhs.datatype == rhs.datatype;
+    return lhs.type == rhs.type && lhs.operation == rhs.operation &&
+           lhs.count == rhs.count && lhs.datatype == rhs.datatype;
   }
 };
 
@@ -92,7 +96,7 @@ public:
   void add_entry(const CeCollective* event);
 
   static void write_header(FILE* f) {
-    fprintf(f, "CommRanks,CommNodes,CommHash,CommName,Operation,Count,"
+    fprintf(f, "CommRanks,CommNodes,CommHash,CommName,Type,Operation,Count,"
                "Datatype,#Calls,Seconds\n");
   }
 };

@@ -10,10 +10,10 @@ Profiler::~Profiler() {
   write_header(file.get());
 
   for (const auto& [key, value] : table_) {
-    fprintf(file.get(), "%d,%d,%s,%s,%s,%zu,%s,%zu,%.6f\n", //
+    fprintf(file.get(), "%d,%d,%s,%s,%s,%s,%zu,%s,%zu,%.6f\n", //
             key.n_ranks, key.n_nodes, utils::comm_hash_to_str(key.commId).c_str(),
-            key.comm_name ? key.comm_name : "unnamed", key.operation.data(), key.count,
-            key.datatype.data(), value.n_operations,
+            key.comm_name ? key.comm_name : "unnamed", key.type.data(), key.operation.data(),
+            key.count, key.datatype.data(), value.n_operations,
             static_cast<double>(value.seconds) * 1e-9);
   }
   NCCLSEE_LOG_INFO("Profiling data written to {}", file_.string());
@@ -33,6 +33,7 @@ void Profiler::add_entry(const Collective* coll) {
       .commId = info_.commId,
       .n_nodes = info_.n_nodes,
       .n_ranks = info_.n_ranks,
+      .type = "SM",
       .operation = coll->coll.func,
       .count = coll->coll.count,
       .datatype = coll->coll.datatype},
@@ -48,6 +49,7 @@ void Profiler::add_entry(const P2P* p2p) {
       .commId = info_.commId,
       .n_nodes = info_.n_nodes,
       .n_ranks = info_.n_ranks,
+      .type = "SM",
       .operation = p2p->p2p.func,
       .count = p2p->p2p.count,
       .datatype = p2p->p2p.datatype},
@@ -92,6 +94,7 @@ void Profiler::add_entry(const CeCollective* ce_coll) {
           .commId = info_.commId,
           .n_nodes = info_.n_nodes,
           .n_ranks = info_.n_ranks,
+          .type = "CE",
           .operation = e->ceColl.func,
           .count = e->ceColl.count,
           .datatype = e->ceColl.datatype},

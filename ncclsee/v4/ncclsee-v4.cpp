@@ -42,20 +42,7 @@ ncclResult_t init(void** context, int* eActivationMask, const char* commName, ui
                    commName ? commName : "unknown", utils::comm_hash_to_str(commHash), nNodes,
                    nranks, rank);
 
-  static std::once_flag init_flag;
-  std::call_once(init_flag, [&]() {
-    const char* str = getenv("NCCL_PROFILE_EVENT_MASK");
-    __atomic_store_n(eActivationMask, str ? atoi(str) : defaultEActivationMask, __ATOMIC_RELAXED);
-  });
-
-  NCCLSEE_LOG_INFO("Event activation mask set to {}", *eActivationMask);
-
-  NCCLSEE_LOG_DEBUG("Collective profiling is enabled: {}",
-                    (*eActivationMask & ncclProfileColl) ? "yes" : "no");
-  NCCLSEE_LOG_DEBUG("P2P profiling is enabled: {}",
-                    (*eActivationMask & ncclProfileP2p) ? "yes" : "no");
-  NCCLSEE_LOG_DEBUG("Proxy operation profiling is enabled: {}",
-                    (*eActivationMask & ncclProfileProxyOp) ? "yes" : "no");
+  utils::init_event_activation_mask(eActivationMask, defaultEActivationMask);
 
   *context = new core::Context(Metadata(commName, commHash, nNodes, nranks));
   if (!*context) {

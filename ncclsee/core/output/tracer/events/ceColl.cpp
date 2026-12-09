@@ -1,3 +1,4 @@
+#include <format>
 #include <functional>
 
 #include "ncclsee/core/output/tracer/tracer.hpp"
@@ -15,8 +16,10 @@ void Tracer::write(const CeCollective *event, FILE *file) const {
         {"number of batches", e->ceColl.numBatches}
       };
 
+      const auto name = std::format("{} CE", e->ceColl.func ? e->ceColl.func : "Coll");
+
       write_common(
-        e->ceColl.func,
+        name.c_str(),
         "CE COLL",
         e,
         file,

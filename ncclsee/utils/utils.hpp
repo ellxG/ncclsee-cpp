@@ -7,9 +7,12 @@
 #include <ctime>
 
 #include <chrono>
+#include <cstdlib>
+#include <mutex>
 #include <string>
 
 #include <cuda_runtime.h>
+#include <nccl/profiler.h>
 
 #include "ncclsee/utils/types.hpp"
 
@@ -88,6 +91,52 @@ inline uint64_t measure_time_ns() noexcept {
     std::chrono::duration_cast<std::chrono::nanoseconds>(
     time_point_t::clock::now().time_since_epoch()
     ).count());
+}
+
+inline void init_event_activation_mask(int* eActivationMask, int defaultMask) {
+  // static const also an option (?)
+  static std::once_flag init_flag;
+  std::call_once(init_flag, [&]() {
+    const char* str = std::getenv("NCCL_PROFILE_EVENT_MASK");
+    __atomic_store_n(eActivationMask, str ? std::atoi(str) : defaultMask, __ATOMIC_RELAXED);
+  });
+
+  const int mask = __atomic_load_n(eActivationMask, __ATOMIC_RELAXED);
+
+  NCCLSEE_LOG_INFO("Event activation mask set to {}", mask);
+
+  NCCLSEE_LOG_DEBUG("Group profiling is enabled: {}",
+                    (mask & ncclProfileGroup) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Collective profiling is enabled: {}",
+                    (mask & ncclProfileColl) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("P2P profiling is enabled: {}",
+                    (mask & ncclProfileP2p) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Proxy operation profiling is enabled: {}",
+                    (mask & ncclProfileProxyOp) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Proxy step profiling is enabled: {}",
+                    (mask & ncclProfileProxyStep) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Proxy control profiling is enabled: {}",
+                    (mask & ncclProfileProxyCtrl) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Kernel channel profiling is enabled: {}",
+                    (mask & ncclProfileKernelCh) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("NetPlugin profiling is enabled: {}",
+                    (mask & ncclProfileNetPlugin) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Group API profiling is enabled: {}",
+                    (mask & ncclProfileGroupApi) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Collective API profiling is enabled: {}",
+                    (mask & ncclProfileCollApi) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("P2P API profiling is enabled: {}",
+                    (mask & ncclProfileP2pApi) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Kernel launch profiling is enabled: {}",
+                    (mask & ncclProfileKernelLaunch) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Copy Engine Collective profiling is enabled: {}",
+                    (mask & ncclProfileCeColl) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Copy Engine Sync profiling is enabled: {}",
+                    (mask & ncclProfileCeSync) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Copy Engine Batch profiling is enabled: {}",
+                    (mask & ncclProfileCeBatch) ? "yes" : "no");
+  NCCLSEE_LOG_DEBUG("Kernel phase profiling is enabled: {}",
+                    (mask & ncclProfileKernelPhase) ? "yes" : "no");
 }
 
 } // namespace ncclsee::utils
