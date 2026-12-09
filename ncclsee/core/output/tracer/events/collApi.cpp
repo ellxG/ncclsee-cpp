@@ -1,3 +1,4 @@
+#include <format>
 #include <functional>
 
 #include "ncclsee/core/output/tracer/tracer.hpp"
@@ -12,8 +13,10 @@ void Tracer::write(const CollApi* event, FILE* file) const {
           {"graphCaptured", e->collApi.graphCaptured},
       };
 
+      const auto name = std::format("{} API", e->collApi.func ? e->collApi.func : "Coll");
+
       write_common(
-          e->collApi.func ? e->collApi.func : "CollApi",
+          name.c_str(),
           "COLL_API",
           e,
           file,
